@@ -19,9 +19,9 @@ FINAL is the final car: CP's bodywork and wings with the F rear and J front wing
 | front axle share | 0.431 | 0.433 | 0.397 | 0.397 |
 | front support drag, half car (N) | 0.45 | - | 0.15 | 0.15 |
 | rear support drag, half car (N) | 4.34 | 4.57 | 0.43 | 0.43 |
-| wake q-ratio 1 / 2 / 3 L | 0.649 / 0.912 / 0.972 | 0.637 / 0.921 / 0.978 | 0.660 / 0.915 / 0.971 | 0.660 / 0.915 / 0.971 |
+| wake q-ratio 1 / 2 / 3 L | 0.649 / 0.912 / 0.972 | 0.637 / 0.921 / 0.978 | 0.661 / 0.915 / 0.971 | 0.661 / 0.915 / 0.971 |
 
-Beyond the noise for FINAL: ClA (+3.9 % vs CP_bl1, +6.2 % vs CP), L/D and the rearward move of the front share (-0.033; CP, CP_bl1 and CP_bl1r agree within 0.002), all from the F rear supports. CdA (+1.0 % / +1.4 %) is inside it. The follower's q-ratio at 1 L is 0.012 higher than CP_bl1's and 0.023 higher than CP's (slightly cleaner air behind FINAL, the wrong way for us, since dirty air is the goal); the only q-ratio noise estimates are 0.011 (CP vs CP_bl1) and 0.003 (CP_bl1r), so this is at the edge of what one run resolves. At 2 and 3 L every difference is under 0.01.
+Beyond the noise for FINAL: ClA (+3.9 % vs CP_bl1, +6.2 % vs CP), L/D and the rearward move of the front share (-0.033; CP, CP_bl1 and CP_bl1r agree within 0.002), all from the F rear supports. CdA (+1.0 % / +1.4 %) is inside it. **FINAL's wake is unchanged within the noise.** Its q-ratio at 1 L is 0.661 against CP_bl1's 0.649 (+0.012); the only q-ratio noise estimates are 0.011 (CP vs CP_bl1, the layer count) and 0.003 (repeat CP_bl1r), and the change is about the size of the first, so it is not claimed, nor are the following penalties that follow from it. At 2 and 3 L: +0.003 and -0.001.
 
 ## All runs
 

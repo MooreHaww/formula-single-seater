@@ -89,6 +89,16 @@ T.band_2p2 = band(:, 1); T.band_0p9 = band(:, 2);
 T.aero_beyond_2p2 = abs(T.aero_effect) > T.band_2p2 + 1e-12;
 T.aero_beyond_0p9 = abs(T.aero_effect) > T.band_0p9 + 1e-12;
 T.total_beyond_2p2 = abs(T.total) > T.band_2p2 + 1e-12;
+% Wake rows (own-wake q-ratio, following penalties): the aero band above does not move the wake (its q stays
+% CP_bl1's), so they are judged against the wake noise instead. The only estimates are one sample each:
+% |q(CP) - q(CP_bl1)| at 1 L (the layer change) and |q(CP_bl1r) - q(CP_bl1)| (the repeat). With one sample of
+% each, a wake change counts only above twice the larger one.
+q1 = @(run) mean(W.q_ratio(W.run == run & W.plane_L == 1));
+out.q_layer = abs(q1("CP") - qb); out.q_noise = max(out.q_layer, abs(q1("CP_bl1r") - qb));
+out.dq = T.aero_effect(T.result == "own-wake q-ratio at 1 L");
+T.wake_row = startsWith(T.result, "own-wake") | startsWith(T.result, "following penalty");
+T.aero_beyond_2p2(T.wake_row) = abs(out.dq) > 2 * out.q_noise;
+T.aero_beyond_0p9(T.wake_row) = T.aero_beyond_2p2(T.wake_row);
 out.T = T; out.cars = cars(:, 1).'; out.text = cellfun(@(r) r.text, R, 'UniformOutput', false);
 out.pOld = pOld; out.pNew = pNew;
 disp(T(:, {'result', 'old', 'CP_new', 'CP_bl1_new', 'FINAL', 'cg_effect', 'aero_effect', 'total', 'band_2p2'}));
@@ -216,6 +226,7 @@ for i = 1:height(T)
     d = T.decimals(i); fm = sprintf('%%.%df', d); fs = sprintf('%%+.%df', d);
     if T.aero_beyond_2p2(i), b = '**2.2**'; elseif T.aero_beyond_0p9(i), b = '0.9 only'; else, b = 'no'; end
     if T.band_2p2(i) == 0 && T.aero_effect(i) == 0, b = '-'; end
+    if T.wake_row(i), if T.aero_beyond_2p2(i), b = '**wake**'; else, b = 'no (wake noise)'; end, end
     fprintf(fid, ['| %s | %s | ' fm ' | ' fm ' | ' fm ' | **' fm '** | ' fs ' | ' fs ' | **' fs '** | ' fs ' | ' fm ' / ' fm ' | %s |\n'], ...
         T.result(i), T.unit(i), T.old(i), T.CP_new(i), T.CP_bl1_new(i), T.FINAL(i), T.cg_effect(i), T.layer_term(i), T.aero_effect(i), T.total(i), T.band_2p2(i), T.band_0p9(i), b);
 end
@@ -227,7 +238,11 @@ fprintf(fid, 'Ride: the model sizes the springs for the target frequencies (3.2 
 fprintf(fid, 'Frame torsional stiffness is a property of the tubes: the torsion case is a self-balanced couple, so the lumped masses do not enter it (the CG effect on it is checked to be zero). ');
 fprintf(fid, 'Grip speed = the speed at which the tyres saturate on that radius, ignoring power; at 100 m it is above the car''s top speed (downforce grows with speed as fast as the grip needed), so the 100 m corner is power-capped and "corner speed (power cap)" is the one that counts. ');
 fprintf(fid, 'Roll centres: the balance rows use the kinematic static values from `suspension_geometry` (as `cornering_balance_study`); the four-wheel lap times use the lap sim''s defaults (as `lap_experiments`). ');
-fprintf(fid, 'Following penalty: the same car one length behind, its downforce times the q-ratio of its own CFD wake at 1 car length (old and CP: run CP; CP_bl1: run CP_bl1; FINAL: run FINAL_bl1).\n');
+fprintf(fid, 'Following penalty: the same car one length behind, its downforce times the q-ratio of its own CFD wake at 1 car length (old and CP: run CP; CP_bl1: run CP_bl1; FINAL: run FINAL_bl1).\n\n');
+fprintf(fid, ['**Wake rows** (own-wake q-ratio and the two following penalties) are not judged by the aero band, which does not move the wake (their band is 0). ' ...
+    'They are judged against the wake noise. The only estimates are one sample each: |q(CP) - q(CP_bl1)| = %.4f at 1 L (the layer change) and the repeat CP_bl1r; the larger is %.4f. ' ...
+    'FINAL''s q-ratio at 1 L differs from CP_bl1''s by %+.4f, about the same as the layer change, so FINAL''s wake is unchanged within the noise and no wake row is claimed (a wake change would count above twice the noise, %.4f).\n'], ...
+    out.q_layer, out.q_noise, out.dq, 2 * out.q_noise);
 end
 
 % =============================================================================

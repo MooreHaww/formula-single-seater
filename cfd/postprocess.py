@@ -423,13 +423,23 @@ def final_car_section() -> list[str]:
     line("front axle share", lambda r: f"{f(r, 'aero_front'):.3f}")
     line("front support drag, half car (N)", lambda r: num(r, "fws_drag_N_half", 2))
     line("rear support drag, half car (N)", lambda r: num(r, "rws_drag_N_half", 2))
-    line("wake q-ratio 1 / 2 / 3 L", lambda r: " / ".join(f"{f(r, f'q_ratio_{n}L'):.3f}" for n in (1, 2, 3)))
+    # q-ratios at full precision from wake_cfd.csv (final_table.csv keeps 4 digits: 0.6605 would print as 0.660,
+    # while the wake plane gives 0.660502 -> 0.661)
+    WK = {}
+    wf = ROOT / "cfd" / "results" / "wake_cfd.csv"
+    if wf.exists():
+        for w in csv.DictReader(wf.open()):
+            WK[(w["run"], float(w["plane_L"]))] = float(w["q_ratio"])
+    qv = lambda r, n: WK[(r, float(n))] if (r, float(n)) in WK else f(r, f"q_ratio_{n}L")  # noqa: E731
+    line("wake q-ratio 1 / 2 / 3 L", lambda r: " / ".join(f"{qv(r, n):.3f}" for n in (1, 2, 3)))
     L += ["", "Beyond the noise for FINAL: ClA (+3.9 % vs CP_bl1, +6.2 % vs CP), L/D and the rearward move of the front "
           "share (-0.033; CP, CP_bl1 and CP_bl1r agree within 0.002), all from the F rear supports. CdA (+1.0 % / +1.4 %) "
-          "is inside it. The follower's q-ratio at 1 L is 0.012 higher than CP_bl1's and 0.023 higher than CP's (slightly "
-          "cleaner air behind FINAL, the wrong way for us, since dirty air is the goal); the only q-ratio noise "
-          "estimates are 0.011 (CP vs CP_bl1) and 0.003 (CP_bl1r), so this is at the edge of what one run resolves. "
-          "At 2 and 3 L every difference is under 0.01.", ""]
+          "is inside it. **FINAL's wake is unchanged within the noise.** Its q-ratio at 1 L is "
+          f"{qv('FINAL_bl1', 1):.3f} against CP_bl1's {qv('CP_bl1', 1):.3f} ({qv('FINAL_bl1', 1) - qv('CP_bl1', 1):+.3f}); the only q-ratio "
+          f"noise estimates are {abs(qv('CP', 1) - qv('CP_bl1', 1)):.3f} (CP vs CP_bl1, the layer count) and "
+          f"{abs(qv('CP_bl1r', 1) - qv('CP_bl1', 1)):.3f} (repeat CP_bl1r), and the change is about the size of the first, so "
+          "it is not claimed, nor are the following penalties that follow from it. At 2 and 3 L: "
+          f"{qv('FINAL_bl1', 2) - qv('CP_bl1', 2):+.3f} and {qv('FINAL_bl1', 3) - qv('CP_bl1', 3):+.3f}.", ""]
     return L
 
 

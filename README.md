@@ -36,7 +36,7 @@ Simulated smoke past C (run CP, idealised flat-plate supports) and the final car
 | Front axle share of the aero load | 0.431 | **0.397** | −0.034, beyond the noise (CP, CP_bl1 and the repeat agree within 0.002) | 0.433 |
 | Rear support drag, per support, half car (N) | 4.34 | **0.43** | −90 % | 4.57 |
 | Front support drag, per support, half car (N) | 0.45 | **0.15** | −67 % | not exported |
-| Follower's q-ratio at 1 / 2 / 3 car lengths | 0.649 / 0.912 / 0.972 | **0.661 / 0.915 / 0.971** | +0.012 at 1 L: at the edge of what one run resolves | 0.637 / 0.921 / 0.978 |
+| Follower's q-ratio at 1 / 2 / 3 car lengths | 0.649 / 0.912 / 0.972 | **0.661 / 0.915 / 0.971** | +0.012 / +0.003 / −0.001: inside the noise (CP and CP_bl1 differ by 0.011 at 1 L), not claimed | 0.637 / 0.921 / 0.978 |
 
 Source: `media/cfd/cfd_results.md` (section "Final car"), `cfd/results/final_table.csv`. FINAL_bl1 reproduces the support study's CPFF_bl1 run exactly (same geometry and mesh, deterministic solver), so it is the same result, not a second sample.
 
@@ -119,7 +119,7 @@ FINAL against the previous default car (CP), split into three effects. Each effe
 | Frame FoS, cornering | 4.151 | 4.110 | 4.080 | **3.954** | −0.041 | −0.031 | **−0.126** | 0.026 | yes |
 | Frame FoS, braking | 4.949 | 5.034 | 4.936 | **4.560** | +0.085 | −0.098 | **−0.376** | 0.082 | yes |
 | Following penalty, autocross (s) | 2.143 | 2.149 | 2.126 | **2.141** | +0.006 | −0.023 | **+0.015** | 0.044 | no |
-| Following penalty, fast circuit (s) | 1.215 | 1.215 | 1.206 | **1.149** | 0 | −0.009 | **−0.057** | 0.013 | yes, but see the dirty-air note |
+| Following penalty, fast circuit (s) | 1.215 | 1.215 | 1.206 | **1.149** | 0 | −0.009 | **−0.057** | 0.013 | no |
 | Frame torsional stiffness (Nm/deg) | 1476.3 | 1476.3 | 1476.3 | **1476.3** | 0 | 0 | 0 | 0 | (a property of the tubes) |
 
 What it means:
@@ -127,6 +127,7 @@ What it means:
 - They move the balance from rear-limited to nearly neutral.
 - They load the frame more in cornering and braking, because there is more downforce and more of it is at the rear. The lowest factor of safety, in the bump case, does not see aero.
 - On the power-limited fast circuit, FINAL is 0.09 to 0.15 s slower than CP_bl1. That is inside the 0.51 s band, so it is not claimed.
+- The wake and the following penalties do not change within the noise. FINAL's q-ratio at 1 L is 0.012 above CP_bl1's, about the same as CP's own 1- against 2-layer difference (0.011). So neither penalty change is claimed: autocross +0.015 s, fast circuit −0.057 s. Their band column is 0 only because the aero band does not move the wake.
 - The CG effect is small: at most +0.05 s per lap.
 
 The "old" column is CP at the CG of 2026-11-28 before the reconciliation (308.9 mm). v1.0.0's README used CP at 311.3 mm; the two differ by 0.01 s at most and by 0.03 in the lowest factor of safety (2.62 against 2.65). Full table, with every row and the 0.9 % band: `media/final_car_comparison.md`.
@@ -144,6 +145,8 @@ Four aero concepts were solved in half-car CFD and run through the lap sim: A (n
 | autocross | 66.64 s | 61.76 s | 61.03 s | 60.94 s | 61.16 s | **60.75 s** |
 | fast circuit | 84.15 s | 79.90 s | 82.52 s | 84.26 s | 82.97 s | **83.14 s** |
 
+*Prism layers.* The FINAL column is a 1-prism-layer run (FINAL_bl1), and the CP column is CP's 2-layer row. FINAL's fair aero reference is therefore CP_bl1 (CP with 1 layer: ClA 3.977, CdA 1.667), not the CP column. A plain FINAL-against-CP difference includes about 2.2 % of ClA that is only the layer count. The other columns (from each run's `run_info.json`): A, B (run B_AB) and C (run C) are 2-layer runs, like CP; D (run D_AB) is a 1-layer run, like FINAL.
+
 - B is fastest on the power-limited fast circuit. C and D are fastest on the skidpad and autocross.
 - C's wings were already the as-built car in SolidWorks (CP). D's downforce lead over CP (ClA +1.3 %, D_AB against CP_bl1, both 1 layer) is smaller than the 2.2 % between CP's own two runs, so D and CP cannot be told apart on downforce. C stayed the car.
 - FINAL is now faster than D on the autocross (60.75 against 60.94 s). D never got the lens supports, though, so this is not evidence that C was the better concept.
@@ -151,9 +154,12 @@ Four aero concepts were solved in half-car CFD and run through the lap sim: A (n
 
 **Dirty air.** In this project a follower being disturbed is **good**: it is the goal. A lower q-ratio in the follower's window and a bigger following penalty mean dirtier air for the car behind.
 - At one car length, CP and D disturbed a follower most (q-ratio 0.64 and 0.65, autocross penalty +2.15 s each). B disturbed it least (0.67, +1.70 s).
-- **FINAL's wake is unchanged** within what one run resolves. Its q-ratio at 1 L is 0.661 against CP_bl1's 0.649. That +0.012 is the same size as CP's own 1- against 2-layer difference (0.011). At 2 and 3 lengths every difference is under 0.01.
-- The autocross penalty is the same (+2.14 against +2.13 s).
-- The fast-circuit penalty is 0.06 s smaller (+1.15 against +1.21 s). If that is real, it is slightly cleaner air behind FINAL, the wrong way for us.
+- **FINAL's wake is unchanged within the noise.**
+  - Its q-ratio at 1 / 2 / 3 L is 0.661 / 0.915 / 0.971, against CP_bl1's 0.649 / 0.912 / 0.972 (+0.012 / +0.003 / −0.001).
+  - The +0.012 at 1 L is the same size as CP's own 1- against 2-layer difference (0.011).
+- The following penalties come from that same q-ratio, so they are unchanged within the noise too:
+  - autocross +2.14 against +2.13 s;
+  - fast circuit +1.15 against +1.21 s. That 0.06 s difference is not claimed as an effect.
 
 The pictures, films, geometry and Fluent cases of A, B and D are in [`old_models/`](old_models/README.md), which is not part of the current car. The evidence stays where the code reads it:
 - `params/aero_variants.csv` and `params/aero_variants_simplified_BD.csv`;

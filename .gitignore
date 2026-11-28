@@ -57,8 +57,6 @@ media/views/*
 # CFD films, remade by: .venv/Scripts/python cfd/visualise.py all (the PNGs stay in git)
 media/cfd/vis/*.mp4
 media/cfd/vis/*.gif
-# the one CFD GIF embedded at the top of README.md stays in git
-!media/cfd/vis/compare_ABCD.gif
 # the final car against C (smoke side by side), embedded in README.md (2026-11-28)
 !media/cfd/vis/smoke_C_FINAL.gif
 # wing-support films (cfd/vis_supports.py): MP4s and GIFs re-made, one GIF kept for the README
@@ -67,6 +65,15 @@ media/cfd/supports/*.gif
 !media/cfd/supports/supports_compare.gif
 # old B and D pictures (simplified CFD bodywork), kept locally after B and D moved to the as-built bodywork (2026-11-25)
 media/cfd/vis_old_simplified/
+
+# ---- old_models/: the aero concepts A, B and D, and the run-CP films and stills FINAL replaced (2026-11-28) ----
+# Not matched by **/old/ below, so decided here: films and Fluent cases stay ignored;
+# the small tables, stills, geometry exports and check reports are tracked.
+old_models/**/*.mp4
+old_models/**/*.gif
+# the A-B-C-D comparison GIF embedded in README.md ("how C was chosen") stays in git
+!old_models/media/cfd/vis/compare_ABCD.gif
+old_models/cfd/cases/
 
 # ---- OS / editor ----
 Thumbs.db

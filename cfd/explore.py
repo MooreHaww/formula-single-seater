@@ -45,7 +45,11 @@ def run_of(v: str) -> str:
 
 
 def files(run: str):
-    cas, dat = CASES / f"halfcar_{run}.cas.h5", CASES / f"halfcar_{run}.dat.h5"
+    d = CASES
+    old = CASES.parents[1] / "old_models" / "cfd" / "cases"          # A, B and D moved there on 2026-11-28
+    if not (d / f"halfcar_{run}.cas.h5").exists() and (old / f"halfcar_{run}.cas.h5").exists():
+        d = old
+    cas, dat = d / f"halfcar_{run}.cas.h5", d / f"halfcar_{run}.dat.h5"
     if not (cas.exists() and dat.exists()):
         raise SystemExit(f"{cas.name} / {dat.name} missing: re-solve with "
                          f".venv/Scripts/python cfd/fluent_halfcar.py solve {run} (about 1 h on 4 cores)")

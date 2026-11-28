@@ -58,6 +58,9 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "cfd" / "results" / "runs"
 WAKE = ROOT / "cfd" / "results" / "wake"
 MEDIA = ROOT / "media" / "cfd"
+# old_models/ (2026-11-28): the wake pictures of the A, B and D runs go there (docs/old_models_plan.md)
+OLD_MEDIA = ROOT / "old_models" / "media" / "cfd"
+OLD_RUNS = {"A", "A_probe", "B", "BX", "B_AB", "D", "D_AB", "D_bl1"}
 GEO = ROOT / "cad" / "step" / "cfd" / "cfd_geometry.json"
 VARIANTS = ROOT / "params" / "aero_variants.csv"
 ESTIMATE = ROOT / "params" / "aero_variants_estimate.csv"
@@ -379,7 +382,8 @@ def plots(runs, hist, wakes, est, final):
                 ax.set_xlim(-2.5, 2.5); ax.set_ylim(0, 2.5)
                 ax.set_aspect("equal"); ax.set_title(f"{run}: {w['plane_L']:g} L, u/U", fontsize=9); ax.set_xlabel("y (m)")
             axs[0, 0].set_ylabel("z (m)"); fig.colorbar(cs, ax=axs[0, -1], shrink=0.8)
-            fig.tight_layout(); fig.savefig(MEDIA / f"wake_{run}.png", dpi=100); plt.close(fig)
+            d = OLD_MEDIA if run in OLD_RUNS else MEDIA; d.mkdir(parents=True, exist_ok=True)
+            fig.tight_layout(); fig.savefig(d / f"wake_{run}.png", dpi=100); plt.close(fig)
 
 
 def fmt_share(x: float) -> str:

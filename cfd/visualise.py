@@ -14,7 +14,12 @@ Variants (labels in every picture):
                  wing supports, i.e. CPFF's geometry (CFD only: the CAD has no supports), 1 prism layer
 B, C and D share the as-built bodywork (SolidWorks nose, sidepods, 10 mm floor
 plate) since 2026-11-25; A has the older CFD bodywork (see cfd/geometry_notes.md).
-The old B and D pictures (older bodywork) are in media/cfd/vis_old_simplified/.
+The pictures of the older B and D (simplified bodywork) are no longer on disk.
+
+old_models/ (2026-11-28): the A, B and D cases and picture caches are in old_models/cfd/cases/, and every
+A, B, C (run CP) and D output (stills, films, compare_ABCD, smoke_A / C / D / ABD) is written to
+old_models/media/cfd/vis/, because FINAL is the car. FINAL and smoke_C_FINAL stay in media/cfd/vis/.
+Cases and caches are looked for in cfd/cases/ first, then in old_models/cfd/cases/.
 
 Steps (each reads what the step before it wrote):
     export   case/data -> cfd/cases/vis/<run>/ (git-ignored cache):
@@ -24,11 +29,12 @@ Steps (each reads what the step before it wrote):
              wake.vti  30 mm grid to 3.2 car lengths (X -1.3..11.2, Y 0..1.6, Z 0..2.8 m)
              Both grids are resampled (linear, inside each Fluent cell) from the
              cell values averaged to the mesh nodes; vorticity and Q from them.
-    stills   media/cfd/vis/<V>_*.png
-    anims    media/cfd/vis/<V>_orbit / _sweep / _buildup .mp4 + .gif
-    compare  media/cfd/vis/compare_ABCD.png + .mp4 + .gif
-    smoke    media/cfd/vis/smoke_<V>.mp4 + .gif (C, D, A, FINAL), smoke_ABD.mp4 + .gif and
-             smoke_C_FINAL.mp4 + .gif (C against the final car)
+    stills   <out>/<V>_*.png
+    anims    <out>/<V>_orbit / _sweep / _buildup .mp4 + .gif
+    compare  old_models/media/cfd/vis/compare_ABCD.png + .mp4 + .gif
+    smoke    <out>/smoke_<V>.mp4 + .gif (C, D, A, FINAL), old_models/.../smoke_ABD.mp4 + .gif and
+             media/cfd/vis/smoke_C_FINAL.mp4 + .gif (C against the final car)
+    <out> is media/cfd/vis/ for FINAL and old_models/media/cfd/vis/ for A, B, C and D (see out_path).
     all      everything above, in that order
 
 Usage:
@@ -62,6 +68,38 @@ CASES = ROOT / "cfd" / "cases"
 CACHE = CASES / "vis"
 OUT = ROOT / "media" / "cfd" / "vis"
 RESULTS = ROOT / "cfd" / "results"
+# old_models/ (2026-11-28): the aero concepts A, B, D and the run-CP films FINAL replaced (docs/old_models_plan.md)
+OLD = ROOT / "old_models"
+OLD_CASES = OLD / "cfd" / "cases"
+OLD_OUT = OLD / "media" / "cfd" / "vis"
+OLD_STEMS = {"compare_ABCD", "smoke_A", "smoke_C", "smoke_D", "smoke_ABD"}   # plus every <A|B|C|D>_* picture
+
+
+def out_path(name: str) -> Path:
+    """Where a picture or film goes: old_models/media/cfd/vis/ for A, B, C (run CP) and D and their
+    comparisons, media/cfd/vis/ for FINAL and smoke_C_FINAL. name may have an extension or not."""
+    stem = name.split(".")[0]
+    old = stem in OLD_STEMS or stem.split("_")[0] in ("A", "B", "C", "D")
+    d = OLD_OUT if old else OUT
+    d.mkdir(parents=True, exist_ok=True)
+    return d / name
+
+
+def case_path(run: str) -> Path:
+    """halfcar_<run>.cas.h5 in cfd/cases/, else in old_models/cfd/cases/ (else the cfd/cases/ path)."""
+    for d in (CASES, OLD_CASES):
+        if (d / f"halfcar_{run}.cas.h5").exists():
+            return d / f"halfcar_{run}.cas.h5"
+    return CASES / f"halfcar_{run}.cas.h5"
+
+
+def cache_dir(run: str) -> Path:
+    """The run's picture cache: cfd/cases/vis/<run>, or old_models/cfd/cases/vis/<run> when that exists
+    or the run's case is in old_models."""
+    if (CACHE / run).exists():
+        return CACHE / run
+    old = OLD_CASES / "vis" / run
+    return old if (old.exists() or case_path(run).parent == OLD_CASES) else CACHE / run
 
 U_INF, RHO = 20.0, 1.2
 Q_INF = 0.5 * RHO * U_INF ** 2                  # 240 Pa
@@ -109,7 +147,7 @@ def read_case(run: str):
     """Fluent CFF case + data -> pyvista UnstructuredGrid with Cp, U (vector), k (cell data)."""
     import vtk
     import pyvista as pv
-    cas = CASES / f"halfcar_{run}.cas.h5"
+    cas = case_path(run)
     if not cas.exists() or not cas.with_name(f"halfcar_{run}.dat.h5").exists():
         raise FileNotFoundError(f"{cas} or its .dat.h5 is missing: rerun `.venv/Scripts/python cfd/fluent_halfcar.py all {run}`")
     r = vtk.vtkFLUENTCFFReader()
@@ -165,7 +203,7 @@ def resample(ugp, name: str):
 
 
 def export_run(run: str, force: bool = False) -> str:
-    d = CACHE / run
+    d = cache_dir(run)
     if not force and all((d / f).exists() for f in ("car.vtp", "near.vti", "wake.vti", "info.json")):
         return f"{run}: cached"
     d.mkdir(parents=True, exist_ok=True)
@@ -182,7 +220,7 @@ def export_run(run: str, force: bool = False) -> str:
         times[name] = round(time.time() - t)
     info = {"run": run, "cells": ug.n_cells, "car_faces": car.n_cells, "car_bounds": list(map(float, car.bounds)),
             "grid_seconds": times, "made": time.strftime("%Y-%m-%d %H:%M"),
-            "source": f"cfd/cases/halfcar_{run}.cas.h5 + .dat.h5"}
+            "source": f"{case_path(run).relative_to(ROOT).as_posix()} + .dat.h5"}
     (d / "info.json").write_text(json.dumps(info, indent=1))
     return f"{run}: exported in {time.time() - t0:.0f} s ({ug.n_cells:,} cells, car {car.n_cells:,} faces, grids {times})"
 
@@ -198,7 +236,7 @@ def step_export(labels, force=False, workers=4):
 def load(label: str):
     import pyvista as pv
     run = VARIANTS[label][0]
-    d = CACHE / run
+    d = cache_dir(run)
     if not (d / "info.json").exists():
         log(f"  {run}: no cache, exporting first")
         log(" ", export_run(run))
@@ -250,7 +288,7 @@ def main(argv=None) -> int:
             vs.smoke_film(load(v))
         for token in (SIDE_FILMS if (not given or a.step == "all") else sides):
             vs.smoke_side_by_side([load(v) for v in SIDE_FILMS[token]])
-    log(f"done in {time.time() - t0:.0f} s; pictures in {OUT}")
+    log(f"done in {time.time() - t0:.0f} s; pictures in {OUT} (FINAL) and {OLD_OUT} (A, B, C, D)")
     return 0
 
 
@@ -267,6 +305,10 @@ def selftest() -> int:
     check("Cp of -480 Pa at 20 m/s", -480.0 / Q_INF, -2.0, 1e-9)
     check("slice 1 L (m)", slice_x(1.0), 4.50, 1e-9)
     check("slice 3 L (m)", slice_x(3.0), 10.40, 1e-9)
+    # old_models routing (hand: A, C and the A-D comparison go to old_models, FINAL and C_FINAL do not)
+    for name, want_old in (("A_orbit", 1), ("C_streamlines.png", 1), ("compare_ABCD.png", 1), ("smoke_ABD", 1),
+                           ("FINAL_streamlines.png", 0), ("smoke_FINAL", 0), ("smoke_C_FINAL", 0)):
+        check(f"old_models routing of {name}", float(out_path(name).parent == OLD_OUT), float(want_old), 0)
     g = pv.ImageData(dimensions=(5, 11, 11), spacing=(0.1, 0.1, 0.1), origin=(0, -0.5, -0.5))
     p = g.points
     om = 3.0                                   # rad/s about +X: v = -om z, w = om y

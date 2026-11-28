@@ -1,5 +1,7 @@
 # README statements made stale by FINAL as the default car (2026-11-28)
 
+**Status: done (2026-11-28, v1.1.0 README rewrite).** Every item below is fixed in the rewritten `README.md`; the line numbers refer to the old README. The `docs/stress_frame.md` items (last table) are fixed too. Some items were not corrected in place: their section is gone, and its content is now in the new "Results" and "How C was chosen" sections. These are the old frame-diagonal lap table, the CPF sensitivity bullets and the A-B-D film captions.
+
 Since 2026-11-28 the default car is **FINAL** (`default_car()`: CP's bodywork and wings with the F rear and J front wing supports, aero row FINAL from CFD run FINAL_bl1), at the reconciled CG of `params/car_params.txt`: 302.56 kg (unchanged), CG with driver x 894.9 mm, z 319.9 mm, 42.26 % front (was 901.5 / 308.9 mm, 41.84 %). The lap sim, cornering balance, load cases, frame stress, accel, Simulink and lap films were re-run. The README text was **not** rewritten; this list is for that job.
 
 Line numbers are those of `README.md` as committed in aa026147. "New" values are FINAL at the new CG unless the line says otherwise. Sources: `media/final_car_comparison.md` (old vs new, with the aero and CG effects separated and the noise bands), `media/lap_time_table.md`, `media/results_table.md`, `media/lap_as_built_BD.csv`, `media/cornering_balance.md`, `media/support_sensitivity.md`, `sim/stress/frame_fe_report.txt`, `media/showcase/lap_video_report.txt`.

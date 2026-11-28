@@ -4,7 +4,8 @@
 Run (project venv, see cfd/requirements.txt):
     .venv/Scripts/python cad/generate/cfd_variants.py [--only A,C] [--out cad/step/cfd]
 
-Writes to cad/step/cfd/ (all in car coordinates, mm, Y >= 0 half, see
+Writes to cad/step/cfd/ (A, B and D were moved to old_models/cad/step/cfd/ on 2026-11-28;
+a rebuild of them writes to cad/step/cfd/ again, which fluent_halfcar.py reads first) (all in car coordinates, mm, Y >= 0 half, see
 cfd/geometry_notes.md):
     halfcar_<V>.step   three labelled solids: car (body, floor, wings: stationary
                        walls), wheel_front, wheel_rear (rotating walls)

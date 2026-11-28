@@ -6,6 +6,9 @@ without opening a CAD program.
 
 Reads halfcar_<V>.step, tessellates the three solids and draws flat-shaded
 orthographic views (painter's algorithm) to media/cfd/halfcar_<V>_views.png.
+
+The A, B and D geometry moved to old_models/ on 2026-11-28 (docs/old_models_plan.md). Their views:
+    .venv/Scripts/python cad/generate/render_cfd_views.py --dir old_models/cad/step/cfd --out old_models/media/cfd
 """
 from __future__ import annotations
 

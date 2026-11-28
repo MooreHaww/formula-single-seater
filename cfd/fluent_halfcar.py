@@ -60,6 +60,22 @@ GEOMETRY_OF = {"FINAL": "CPFF"}
 
 def geo_variant(variant: str) -> str:
     return GEOMETRY_OF.get(variant, variant)
+
+
+# old_models/ (2026-11-28): the A, B and D geometry exports and cases moved there (docs/old_models_plan.md).
+# Reading looks in the usual folder first, then in old_models; everything is still written to the usual folder.
+OLD_GEO = ROOT / "old_models" / "cad" / "step" / "cfd"
+OLD_CASES = ROOT / "old_models" / "cfd" / "cases"
+
+
+def geo_file(name: str) -> Path:
+    """A geometry file (faces_<V>.csv, fluid_<V>.step) from GEO, else from old_models/cad/step/cfd."""
+    return GEO / name if (GEO / name).exists() or not (OLD_GEO / name).exists() else OLD_GEO / name
+
+
+def case_file(name: str) -> Path:
+    """An existing case or mesh file (halfcar_<V>.cas.h5, .msh.h5) from cfd/cases, else from old_models/cfd/cases."""
+    return CASES / name if (CASES / name).exists() or not (OLD_CASES / name).exists() else OLD_CASES / name
 RESULTS = Path(os.environ.get("CFD_RESULTS_DIR") or ROOT / "cfd" / "results")
 ALLOW_OVER = False                      # --allow-over: write a mesh above the limit (only to test what the licence does)
 STUDENT_CELL_LIMIT = 1_048_576          # Ansys Student 2026 R1: Fluent refuses more cells (see cfd/fluent_halfcar_setup.md)
@@ -140,7 +156,7 @@ def launch(mode: str, cores: int, gui: bool, cwd: Path):
 # zone naming by bounding box
 # ---------------------------------------------------------------------------
 def read_faces(variant: str):
-    rows = list(csv.DictReader(open(GEO / f"faces_{geo_variant(variant)}.csv")))
+    rows = list(csv.DictReader(open(geo_file(f"faces_{geo_variant(variant)}.csv"))))
     for r in rows:
         r["bbox_mm"] = [1000 * float(r[k]) for k in ("xmin_m", "xmax_m", "ymin_m", "ymax_m", "zmin_m", "zmax_m")]
     return rows
@@ -245,7 +261,7 @@ def run_mesh(variant: str, scale: float, tag: str, cores: int, gui: bool, keep_s
         wt = s.watertight(); mu = s.meshing_utilities
         # 1. import: one zone per CAD face, and keep that separation in the surface mesh
         ig = wt.import_geometry
-        ig.file_name.set_state(str(GEO / f"fluid_{geo_variant(variant)}.step"))
+        ig.file_name.set_state(str(geo_file(f"fluid_{geo_variant(variant)}.step")))
         ig.length_unit.set_state("mm")
         ig.cad_import_options.one_zone_per.set_state("face")
         ig.import_cad_preferences.separate_zone_by.set_state("face")
@@ -513,7 +529,7 @@ def run_post(variant: str, tag: str, cores: int, gui: bool):
     run_dir = RESULTS / "runs" / f"{variant}{tag}"
     s = launch("solver", cores, gui, CASES)
     try:
-        s.settings.file.read_case_data(file_name=fwd(CASES / f"{name}.cas.h5"))
+        s.settings.file.read_case_data(file_name=fwd(case_file(f"{name}.cas.h5")))
         post_run(s, variant, tag, run_dir, {})
     finally:
         s.exit()
@@ -535,7 +551,7 @@ def run_continue(variant: str, tag: str, iters: int, cores: int, gui: bool, solv
     s = launch("solver", cores, gui, CASES)
     try:
         st = s.settings
-        st.file.read_case_data(file_name=fwd(CASES / f"{name}.cas.h5"))
+        st.file.read_case_data(file_name=fwd(case_file(f"{name}.cas.h5")))
         m = st.solution.methods
         for opt in solver_opts:
             if opt == "poor-mesh":            # cells under an orthogonal-quality threshold get first-order treatment
@@ -582,7 +598,7 @@ def run_solve(variant: str, speed: float | None, iters: int, tag: str, cores: in
         s = session.switch_to_solver()
     else:
         s = launch("solver", cores, gui, CASES)
-        s.settings.file.read_mesh(file_name=fwd(CASES / f"{name}.msh.h5"))
+        s.settings.file.read_mesh(file_name=fwd(case_file(f"{name}.msh.h5")))
     info = {"variant": variant, "tag": tag, "speed_mps": U, "density": rho, "viscosity": mu_air, "iterations_requested": iters,
             "started": time.strftime("%Y-%m-%d %H:%M:%S"), "half_model": True}
     try:
@@ -705,7 +721,7 @@ def main() -> int:
             sys.exit(f"--set {k}: not a SIZES entry ({[q for q in SIZES if not isinstance(SIZES[q], dict)]})")
         SIZES[k] = type(SIZES[k])(v)
     tag = f"_{a.tag}" if a.tag else ""
-    if not (GEO / f"faces_{geo_variant(a.variant)}.csv").is_file():
+    if not geo_file(f"faces_{geo_variant(a.variant)}.csv").is_file():
         sys.exit(f"no cad/step/cfd/faces_{a.variant}.csv: build the geometry first (cad/generate/cfd_variants.py --only {a.variant})")
     if a.action in ("mesh", "all"):
         run_mesh(a.variant, a.scale, tag, a.cores, a.gui, wing_scale=a.wing_scale, boi=a.boi, win_size=a.win_size)

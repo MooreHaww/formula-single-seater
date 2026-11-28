@@ -3,6 +3,38 @@
 One entry per session. Newest at the bottom. Each entry: date, ring, what was done, what was checked, next step.
 
 
+## Summary, 2026-11-28 (repo session): v1.1.0 prepared: old_models/, README rewritten around FINAL, release drafts
+
+**Status: finished, no commits, no tag.** The `git mv` renames are staged (index only); everything else is unstaged.
+
+How I read the brief:
+- **What moved to `old_models/`:** the heavy and visual files of the concepts A, B and D (every run: A, A_probe, B, BX, B_AB, D, D_AB, D_bl1), plus run CP's films and stills labelled "C" that FINAL replaced, and `accel_test_CP.png`.
+- **What stayed:** run C and its mesh checks, because they are the evidence for the CFD limits. All result tables and CSV rows stayed too, and all generator code.
+- **Layout:** every file keeps its repo path under `old_models/`. Plan and full list: `docs/old_models_plan.md`.
+
+- **Moved:** 128 items.
+  - 51 tracked files, 50.8 MB, by `git mv`: a rename, with no new blob or LFS object.
+  - 77 ignored items, 4.62 GB: Fluent cases, picture caches and films.
+  - `media/cfd/vis_old_simplified/` was already gone from disk, so there was nothing to move.
+- **`.gitignore`:** films and cases in `old_models/` stay ignored; `old_models/media/cfd/vis/compare_ABCD.gif` is tracked for the README.
+- **Paths fixed.** Read lookups now fall back to `old_models/`:
+  - `visualise.py`: cases and caches. It also writes A, B, C (run CP) and D outputs to `old_models/`; there are 7 new routing checks in its self-test.
+  - `fluent_halfcar.py`: geometry and cases.
+  - `explore.py` and `compare_cfd_parts.py`.
+  - `postprocess.py` writes the A, B and D wake pictures to `old_models/`.
+- **README rewritten** around FINAL, with:
+  - the three effects separated;
+  - every aero claim against CP_bl1;
+  - "How C was chosen", with the dirty-air note;
+  - frame, packaging (30 clashes) and the limits asked for;
+  - 8 video markers.
+
+  Every item in `docs/readme_stale_list.md` is fixed (status line added there), including the balance sign. `docs/stress_frame.md`'s driving-case table is now FINAL's.
+- **`supports_summary.png` regenerated.** Its footer said the CAD had no supports, and it showed the old-CG lap times (61.98 → 61.43 s; now 62.01 → 61.46 s).
+- **Outside the repo** (`../formula-single-seater_private_notes/`): `video_upload_steps.md`, `release_notes_v1.1.0.md`, `cv_lines.md`, `linkedin_post.md` (the old ones copied to `_v1.0.0`), and `release_v1.1.0/` with 3 film zips (14.7, 5.2, 45.1 MB; 25 MP4s).
+- **Tests:** MATLAB `run_all('test')` 30 / 30; Python self-tests 11 / 11, before and after the move; every `.py` compiles; README links and image paths 8 / 8, backticked paths 67 / 67 exist.
+- **Push effect:** 20 changed or new files, 1.27 MB before compression, the largest the regenerated 0.73 MB PNG; LFS 0 new objects (223 files, 293.3 MB, unchanged).
+
 ## Summary, 2026-11-28 (lap sim session): FINAL is the default car; everything that depends on mass or aero re-run
 
 **Status: finished, no commits.** cad/* not touched. README text not rewritten: its stale lines are listed in `docs/readme_stale_list.md` (line, old value, new value).
@@ -1938,3 +1970,92 @@ The SolidWorks assembly mass (323.3 kg) is not the car's: the non-envelope bodie
 - anything needing SolidWorks or Fluent: nothing was run there.
 
 **Next step.** Rewrite the README from `docs/readme_stale_list.md` (separate job).
+
+## 2026-11-28, repo session: v1.1.0 around the final car (detail)
+
+**Brief.** Prepare v1.1.0 around FINAL without committing or tagging:
+1. move what exists only for A, B and D (and old CP-only state) into `old_models/`;
+2. rewrite the README;
+3. place markers for 8 hand-uploaded videos;
+4. draft the release notes, film zips, CV lines and LinkedIn post;
+5. run the checks.
+
+**Part 1: `old_models/`.**
+- The plan was written first (`docs/old_models_plan.md`), from the same script that then did the move, so the list and the move cannot differ.
+- **Decisions:**
+  - Run C (older bodywork) and C_bl1, C_coarse, C_num and C_w stay: they are not A, B or D, and they are the evidence for the CFD mesh and layer limits.
+  - `halfcar_C_views.png`, `wake_C*.png` and the C geometry and cases stay.
+  - `check_report.txt` covers A to D and C together, so it stays. The B_AB and D_AB check reports moved.
+  - CFD logs in `cfd/cases/` stay (a mixed record). `wake_boxes/`, `yplus/` and `support_faces/` stay (raw data, not visuals).
+  - `accel_test_C.png` stays: the full `run_all` re-writes it (`summary.accel = accel_test('C')`).
+- **Moved, by group:**
+
+  | Group | Git | Size |
+  |---|---|---|
+  | A/B/D stills (vis stills, geometry views, wake pictures) | tracked | 10.8 MB |
+  | run-CP stills (`C_*.png`, `accel_test_CP.png`) | tracked | 3.8 MB |
+  | A-D comparison (`compare_ABCD.png`, `.gif`) | tracked | 7.1 MB |
+  | A/B/D geometry (`halfcar_*`, `fluid_*` STEP, `faces_*.csv`, 3 check reports) | tracked | 29.1 MB |
+  | A/B/D films | ignored | 68.2 MB |
+  | run-CP films | ignored | 23.4 MB |
+  | A-D comparison film | ignored | 0.5 MB |
+  | A/B/D cases and picture caches | ignored | 4.53 GB |
+- **Not found:** `media/cfd/vis_old_simplified/` (the 2026-11-25 entry says the old B and D pictures went there). It is not on disk and was never in git. `cfd/README.md` and `visualise.py` now say so.
+- **Checked after the move:**
+  - `git check-ignore`: films and cases inside `old_models/` are ignored; stills, CSVs, STEP files and `compare_ABCD.gif` are not.
+  - `git diff --cached -M`: 51 renames, 0 insertions and 0 deletions.
+  - `visualise.load()` reads A, B_AB, CP and D_AB (cells 271,859 / 953,238 / 1,007,086 / 1,002,218, as in `cfd_results.md`).
+  - `fluent_halfcar.geo_file` / `case_file` resolve A and D_AB to `old_models/` and CP and CPFF to their usual places.
+- **Not run end to end:** a full `visualise.py all`, a full `postprocess.py`, a mesh or a solve. Each would rewrite tracked pictures or tables, or need Fluent.
+
+**Part 2: README.**
+- **Structure as asked:** summary with headline numbers; build-up GIF; FINAL's aerodynamics (C-against-FINAL GIF, FINAL-against-CP_bl1 table, supports GIF and table); results (headline table, plus the split into CG, layer and aero effects with the 2.2 % band); how C was chosen (A-D GIF from `old_models/`, lap table at the new CG, dirty air); frame; packaging; assumptions and limits; future work; showcase; licence.
+- **Kept, though not in the brief's list:** "Rebuild in one command" and "Repository layout", placed before the Showcase.
+- **Deliberate wording:**
+  - "C stayed the car" gives only the recorded reason: D and CP cannot be told apart on downforce. The log gives no other.
+  - FINAL is now faster than D on the autocross (60.75 against 60.94 s). The README says so, and that D never got the lens supports.
+  - The dirty-air paragraph keeps the fast-circuit following penalty that shrank by 0.06 s. If real, that means slightly cleaner air behind FINAL, the wrong way for us.
+- **`docs/stress_frame.md`:** the driving-case table is now FINAL's (110 / 95 / 163 / 100 MPa; FoS 3.95 / 4.56 / 2.67 / 4.35), with CP's 2026-11-25 values in their own column. The load-set paragraph is updated.
+- **`supports_summary.png`** regenerated. The footer text was fixed in `cfd/support_summary.py`; the numbers come from the current `support_sensitivity_laps.csv`.
+
+**Part 3: videos.** All 8 exist and are under 10 MB. The largest is `smoke_C_FINAL.mp4` at 6.15 MB.
+
+| Video | README marker line |
+|---|---|
+| car_buildup.mp4 | 323 |
+| smoke_FINAL.mp4 | 335 |
+| smoke_C_FINAL.mp4 | 341 |
+| supports_rear.mp4 | 347 |
+| supports_front.mp4 | 353 |
+| wake_CP_bl1_CPFF.mp4 | 359 |
+| lap_autocross.mp4 | 365 |
+| lap_fast_circuit.mp4 | 371 |
+
+The v1.0.0 links for the A-B-C-D and A-B-D films are kept in `old_models/README.md`.
+
+**Part 4.** Release notes, CV lines and the LinkedIn post are in the private notes folder. The film zips are stored, not compressed (MP4 is already compressed), keep repo paths, and each has a README.txt:
+- final car: 5 films;
+- wing supports: 3 films;
+- old_models A-D: 17 films.
+
+No v1.0.0 zips were found on disk to copy the naming from.
+
+**Part 5: checks.**
+- **Privacy, tracked and new files:**
+  - no secrets (the one `sk-or-...` mention is a quoted, truncated finding in `docs/solidworks_mcp_review.md`, about another project);
+  - no e-mail addresses;
+  - no personal data in the new or edited files.
+  - **Absolute local paths `C:\Users\mhaww\...` are in 99 tracked text files**: generated CAD reports and CFD run JSON (73 files at the v1.0.0 prep). 47 of them are new or changed since v1.0.0, all in commits already pushed. None comes from this session's edits; the 3 B_AB / D_AB check reports are renames. Not changed.
+- **Fluent files:** no `.msh`, `.cas`, `.h5` or `.dat` outside ignored folders; only the 7 airfoil `.dat` files are tracked.
+- **Push:** `origin/main` = HEAD e4ed23d4, so the next push is this session only:
+  - 20 changed or new files, 1.27 MB before compression: 19 text files (`docs/log.md` the largest) plus `supports_summary.png` (0.73 MB, plain git);
+  - 0 new LFS objects. LFS: 223 files, 293.3 MB, unchanged.
+- **Tests:** `run_all('test')` 30 / 30; 11 Python self-tests PASS, before and after; README paths all exist.
+
+**Not checked:**
+- the README as rendered on github.com (LFS GIFs, the `old_models/` GIF path, video players after upload);
+- anything needing SolidWorks or Fluent;
+- the full (non-test) `run_all`, `visualise.py all` and `postprocess.py`, which would rewrite tracked outputs;
+- `cad/chassis/old/*.SLDPRT`: about 6 MB each in LFS. They are tracked even though `**/old/` is ignored (they were added before the rule). Left as they are.
+
+**Next step.** The user commits and pushes, uploads the 8 videos in the web editor (`video_upload_steps.md`), commits there, runs `git pull`, then tags v1.1.0 and attaches the zips.

@@ -16,7 +16,7 @@ import time
 import numpy as np
 
 from vis_common import Movie, cmap, colorbar_strip, frame_with_text, mirror_lines, mirrored, rake, trace
-from visualise import CLIM, GRIDS, OUT, SMOKE_CAPTION, log
+from visualise import CLIM, GRIDS, ROOT, SMOKE_CAPTION, log, out_path
 
 BG = (0.05, 0.05, 0.07)
 GROUND = (0.17, 0.17, 0.19)
@@ -140,7 +140,7 @@ def smoke_film(data, frames=FRAMES):
     the rear-left three-quarter view while the smoke fills the flow."""
     log(f"smoke film {data['label']} (run {data['run']})")
     lines = smoke_lines(data)
-    mv = Movie(OUT / f"smoke_{data['label']}", fps=24, gif_width=520, gif_every=5, crf=30)
+    mv = Movie(out_path(f"smoke_{data['label']}"), fps=24, gif_width=520, gif_every=5, crf=30)
     bar = colorbar_strip("speed", "speed / free stream (20 m/s)", 1280, dark=True)
     p = scene(data, (1280, 720))
     actor = None
@@ -162,7 +162,7 @@ def smoke_film(data, frames=FRAMES):
                                "wing tips and under the floor, coloured by speed. " + SMOKE_CAPTION, bar, dark=True))
     p.close()
     for f in mv.write():
-        log("   wrote", f.relative_to(OUT.parents[2]))
+        log("   wrote", f.relative_to(ROOT))
 
 
 def smoke_side_by_side(datas, frames=FRAMES):
@@ -183,7 +183,7 @@ def smoke_side_by_side(datas, frames=FRAMES):
         p.camera.view_angle = 18
         plots.append(p)
     actors = [None] * len(datas)
-    mv = Movie(OUT / f"smoke_{labels}", fps=24, gif_width=480, gif_every=6, crf=31)
+    mv = Movie(out_path(f"smoke_{labels}"), fps=24, gif_width=480, gif_every=6, crf=31)
     bar = colorbar_strip("speed", "speed / free stream (20 m/s)", size[0], dark=True)
     slow = (frames / 24.0) / T_FILM
     f_lab = font(22, bold=True)
@@ -202,4 +202,4 @@ def smoke_side_by_side(datas, frames=FRAMES):
     for p in plots:
         p.close()
     for f in mv.write():
-        log("   wrote", f.relative_to(OUT.parents[2]))
+        log("   wrote", f.relative_to(ROOT))

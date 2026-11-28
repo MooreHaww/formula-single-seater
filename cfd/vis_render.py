@@ -8,7 +8,7 @@ import numpy as np
 
 from vis_common import (Movie, cmap, colorbar_strip, frame_with_text, lines_polydata, mirror_lines, mirrored, rake,
                         slice_xz, slice_yz, trace, font)
-from visualise import (CAPTION, CLIM, CMAP, OUT, RESULTS, SLICES_L, U_INF, VARIANTS, log, slice_x)
+from visualise import (CAPTION, CLIM, CMAP, ROOT, RESULTS, SLICES_L, U_INF, VARIANTS, log, out_path, slice_x)
 
 WIN = (1600, 900)
 BG = "white"
@@ -54,9 +54,9 @@ def shot(p):
 
 
 def save(img, name):
-    path = OUT / name
+    path = out_path(name)
     img.save(path, optimize=True)
-    log("   wrote", path.relative_to(OUT.parents[2]))
+    log("   wrote", path.relative_to(ROOT))
     return path
 
 
@@ -358,7 +358,7 @@ def stills(data):
 
 # ---------------------------------------------------------------------------- animations
 def anim_orbit(data, frames=240):
-    mv = Movie(OUT / f"{data['label']}_orbit", fps=24, gif_width=560, gif_every=4, crf=28)
+    mv = Movie(out_path(f"{data['label']}_orbit"), fps=24, gif_width=560, gif_every=4, crf=28)
     lines = stream_lines(data)
     bar = colorbar_strip("speed", "speed / free stream (20 m/s)", 1280)
     p = plotter((1280, 720))
@@ -377,7 +377,7 @@ def anim_orbit(data, frames=240):
                                "Streamlines from a rake ahead of the car, coloured by speed. " + CAPTION, bar))
     p.close()
     for f in mv.write():
-        log("   wrote", f.relative_to(OUT.parents[2]))
+        log("   wrote", f.relative_to(ROOT))
 
 
 def math_rad(deg):
@@ -392,7 +392,7 @@ def anim_sweep(data, frames=150):
     import matplotlib.pyplot as plt
     from PIL import Image
     import pyvista as pv
-    mv = Movie(OUT / f"{data['label']}_sweep", fps=24)
+    mv = Movie(out_path(f"{data['label']}_sweep"), fps=24)
     outline = car_outline_yz(data)
     xs = np.linspace(2.2, slice_x(3.0), frames)
     p = plotter((900, 640))
@@ -430,11 +430,11 @@ def anim_sweep(data, frames=150):
                                "car's windows (front wing and wheels; rear wing). " + CAPTION))
     p.close()
     for f in mv.write():
-        log("   wrote", f.relative_to(OUT.parents[2]))
+        log("   wrote", f.relative_to(ROOT))
 
 
 def anim_buildup(data, frames=168, hold=36):
-    mv = Movie(OUT / f"{data['label']}_buildup", fps=24)
+    mv = Movie(out_path(f"{data['label']}_buildup"), fps=24)
     lines = stream_lines(data)
     bar = colorbar_strip("speed", "speed / free stream (20 m/s)", 1280)
     xs = np.r_[np.linspace(-1.3, 11.0, frames), np.full(hold, 11.0)]
@@ -449,7 +449,7 @@ def anim_buildup(data, frames=168, hold=36):
                                "Streamlines drawn up to a plane moving from the front to 3 car lengths behind the "
                                "rear axle, coloured by speed. " + CAPTION, bar))
     for f in mv.write():
-        log("   wrote", f.relative_to(OUT.parents[2]))
+        log("   wrote", f.relative_to(ROOT))
 
 
 def anims(data, only=None):
@@ -528,13 +528,13 @@ def compare(datas):
 
 def compare_video(datas, parts, frames=150, stem=None, title="A, B, C, D: downforce distribution and the wake",
                   caption_extra="", caption=None):
-    """stem (default media/cfd/vis/compare_ABCD), title and caption_extra let other comparisons reuse
+    """stem (default old_models/media/cfd/vis/compare_ABCD), title and caption_extra let other comparisons reuse
     the film (cfd/vis_supports.py: CP_bl1 vs CPFF); one column per entry of datas."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     log("   compare video")
-    mv = Movie(stem or OUT / "compare_ABCD", fps=24, gif_width=960)
+    mv = Movie(stem or out_path("compare_ABCD"), fps=24, gif_width=960)
     nc = len(datas)
     unders = {d["label"]: surface_views(d, size=(700, 300))["underbody"] for d in datas}
     outlines = {d["label"]: car_outline_yz(d) for d in datas}
@@ -560,4 +560,4 @@ def compare_video(datas, parts, frames=150, stem=None, title="A, B, C, D: downfo
                                "Top: surface pressure under the car (blue = suction, Cp -3 to +1). Middle and bottom: a "
                                "wake slice moving back from the rear wing. " + caption_extra + (CAPTION if caption is None else caption)))
     for f in mv.write():
-        log("   wrote", f.relative_to(OUT.parents[2]))
+        log("   wrote", f.relative_to(ROOT))

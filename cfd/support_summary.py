@@ -113,8 +113,8 @@ def main():
     text(48, y + 8,
          "All rows compare CP_bl1 with CPFF (J front + F rear, both changed at once); support drag is per support, from the half-car model.\n"
          f"Honest limits: one steady run per variant; CP's own run-to-run spread is {SPREAD} % in ClA, and a repeat with a tiny mesh change moved\n"
-         "ClA by 0.9 %. Changes inside that are marked noise. CFD only: the CAD and release v1.0.0 have no supports. Lap times from the\n"
-         "project's MATLAB lap simulator with the CFD forces, not a test.",
+         "ClA by 0.9 %. Changes inside that are marked noise. The CAD has F and J since 2026-11-28 as geometry only (not structurally\n"
+         "designed); v1.0.0 has no supports. Lap times from the project's MATLAB lap simulator with the CFD forces, not a test.",
          fontsize=10, color=MUTED, linespacing=1.5)
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / "supports_summary.png"

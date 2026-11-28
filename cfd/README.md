@@ -39,7 +39,8 @@ Ring 5 lives here. Ansys Student 2026 R1 (Fluent), driven entirely from Python (
 **Status 2026-11-25 (later):**
 - B and D are re-solved on CP's as-built bodywork as runs B_AB and D_AB, and they now feed rows B and D of `params/aero_variants.csv` (`TABLE_RUN` in `postprocess.py`). The old rows are in `params/aero_variants_simplified_BD.csv`.
 - **D_AB's diffuser is 12°, not 14°**, and D_AB has 1 prism layer; CP_bl1 is CP with 1 layer, for comparison. See `geometry_notes.md`.
-- `visualise.py` shows B_AB and D_AB as B and D. The old B and D pictures are in `../media/cfd/vis_old_simplified/` (git-ignored).
+- `visualise.py` shows B_AB and D_AB as B and D. The pictures of the older B and D (simplified bodywork) were kept in `../media/cfd/vis_old_simplified/` (git-ignored); that folder is no longer on disk (checked 2026-11-28).
+- **2026-11-28: `old_models/`.** The A, B and D cases, geometry exports, pictures and films, and the run-CP films labelled C, are in `../old_models/` (`docs/old_models_plan.md`). The scripts look there when a file is not in its usual place, and `visualise.py` writes A, B, C and D pictures there.
 - Only the ranking is trustworthy.
 
 **Status 2026-11-26:**

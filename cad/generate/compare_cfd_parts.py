@@ -60,7 +60,10 @@ def stats(d: np.ndarray, p: np.ndarray):
 
 
 def main(variant: str = "C") -> int:
-    cfd = import_step(str(ROOT / "cad" / "step" / "cfd" / f"halfcar_{variant}.step"))
+    f = ROOT / "cad" / "step" / "cfd" / f"halfcar_{variant}.step"
+    if not f.exists():                                             # A, B and D moved to old_models on 2026-11-28
+        f = ROOT / "old_models" / "cad" / "step" / "cfd" / f"halfcar_{variant}.step"
+    cfd = import_step(str(f))
     b = cfd.bounding_box()
     scale = 1000.0 if (b.max.X - b.min.X) < 20 else 1.0
     car = max(cfd.solids(), key=lambda s: s.volume)               # the car; the other solids are the wheels

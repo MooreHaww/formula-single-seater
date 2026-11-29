@@ -326,7 +326,9 @@ Every film below is a simulation or a CAD model. Nothing in them was built or te
 
 The final car assembled stage by stage in SolidWorks, from the frame tubes through the packaging envelopes to the wing supports and wings (CAD model, fixed camera).
 
-**>>> UPLOAD VIDEO HERE: car_buildup.mp4 <<<**
+
+https://github.com/user-attachments/assets/8d40dde5-300e-46f7-890d-46889e042d27
+
 
 ### Suspension
 
@@ -338,43 +340,57 @@ The front and rear corners through ±30 mm of wheel travel, then the front corne
 
 Simulated smoke past FINAL (half-car CFD, run FINAL_bl1, steady RANS).
 
-**>>> UPLOAD VIDEO HERE: smoke_FINAL.mp4 <<<**
+
+https://github.com/user-attachments/assets/dcbb599d-545c-46c2-8b49-6381b7eeb43b
+
 
 ### Aerodynamics: C against the final car
 
 C (run CP, flat-plate supports) above FINAL (lens supports), same seeds and camera.
 
-**>>> UPLOAD VIDEO HERE: smoke_C_FINAL.mp4 <<<**
+
+https://github.com/user-attachments/assets/9b10d0ed-c2d5-4e3c-8d55-0217dea8e4d0
+
 
 ### Aerodynamics: rear-wing supports
 
 CP's flat plate against the lens sections E, F and H, from the side and in section (half-car CFD).
 
-**>>> UPLOAD VIDEO HERE: supports_rear.mp4 <<<**
+
+https://github.com/user-attachments/assets/c5b9cab8-7483-4679-9b53-d330eebf20ba
+
 
 ### Aerodynamics: front-wing supports
 
 CP's flat plate against the lens J, from the side and in section (half-car CFD).
 
-**>>> UPLOAD VIDEO HERE: supports_front.mp4 <<<**
+
+https://github.com/user-attachments/assets/0fd92e84-dc11-4a71-aec4-a50eb90129ba
+
 
 ### Aerodynamics: the wake, CP_bl1 against the final car's supports
 
 Underbody pressure, then a wake slice moving back from the rear wing: CP_bl1 (flat plates) against CPFF, FINAL's geometry (half-car CFD).
 
-**>>> UPLOAD VIDEO HERE: wake_CP_bl1_CPFF.mp4 <<<**
+
+https://github.com/user-attachments/assets/f51b1433-3748-4407-98e5-b603e52611ae
+
 
 ### Lap-time simulation: autocross
 
 FINAL round the FS-style autocross in real time, with speed, lateral and longitudinal g and the lap clock (MATLAB lap sim, four-wheel model, 61.46 s).
 
-**>>> UPLOAD VIDEO HERE: lap_autocross.mp4 <<<**
+
+https://github.com/user-attachments/assets/804433ae-788f-4934-b4a6-581e03636b68
+
 
 ### Lap-time simulation: fast circuit
 
 FINAL round the fast circuit (MATLAB lap sim, four-wheel model, 83.16 s).
 
-**>>> UPLOAD VIDEO HERE: lap_fast_circuit.mp4 <<<**
+
+https://github.com/user-attachments/assets/05591a35-fbfe-4e32-9b51-a197be7677e6
+
 
 ## Licence
 

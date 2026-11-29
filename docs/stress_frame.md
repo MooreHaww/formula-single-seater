@@ -32,7 +32,7 @@ The forces are applied to the frame at the pickups. Each pickup is mapped to its
   - wings on their mounting nodes;
   - everything else on the nearest four nodes.
 - Unsprung corners (44.4 kg) are not on the frame.
-- Sprung total on the frame: 259.4 kg, CG x 941, z 261 mm.
+- Sprung total on the frame: 258.2 kg, CG x 934, z 256 mm (2026-11-29).
 
 ### Boundary conditions
 
@@ -137,16 +137,16 @@ Twist at the test torque fell from 1.43° to 0.81° (0.79° with RT1-RRK).
 
 ### Driving cases with the diagonals
 
-These use `load_cases.csv` regenerated on 2026-11-28 for the final car, FINAL: 302.56 kg with driver at the reconciled CG (x 894.9 mm, z 319.9 mm, 42.26 % front; frame at the trimmed weldment's 46.26 kg, RT1-RRK removed) and FINAL's aero (run FINAL_bl1, 1 prism layer: ClA 4.13, 40 % front). From 2026-11-25 to 2026-11-28 they used CP's aero (ClA 3.89, 43 % front) at the CG 311.3 mm (column "CP, 2026-11-25"). Before that: 303.8 kg with RT1-RRK (2026-11-18 evening), and 305.6 kg with variant C. The bump case has no aero, so its change is the CG's alone; the cornering and braking cases also see FINAL's larger, more rearward downforce (split in `media/final_car_comparison.md`).
+These use `load_cases.csv` regenerated on 2026-11-29 for the final car, FINAL: 302.56 kg with driver at the CG after the packaging fixes (x 895.9 mm, z 323.7 mm, 42.20 % front; 894.9 / 319.9 mm, 42.26 % at the 2026-11-28 reconciliation; frame at the trimmed weldment's 46.26 kg, RT1-RRK removed) and FINAL's aero (run FINAL_bl1, 1 prism layer: ClA 4.13, 40 % front). From 2026-11-25 to 2026-11-28 they used CP's aero (ClA 3.89, 43 % front) at the CG 311.3 mm (column "CP, 2026-11-25"). Before that: 303.8 kg with RT1-RRK (2026-11-18 evening), and 305.6 kg with variant C. The bump case has no aero, so its change is the CG's alone; the cornering and braking cases also see FINAL's larger, more rearward downforce (split in `media/final_car_comparison.md`).
 
 | Case | Peak von Mises, MPa | Where | FoS on yield | Max elastic deflection | CP, 2026-11-25 | With RT1-RRK (2026-11-18) |
 |---|---|---|---|---|---|---|
-| Cornering 1.6 g | 110 | RRK-RT1_R (rear rocker mount) | 3.95 | 0.97 mm at FBT_R | 106, FoS 4.09, 1.15 mm | 109, FoS 3.99 |
-| Braking 1.5 g | 95 | RRK-RT1_L | 4.56 | 0.47 mm at FB_L_R | 88, FoS 4.93, 0.47 mm | 86, FoS 5.07 |
+| Cornering 1.6 g | 111 | RRK-RT1_R (rear rocker mount) | 3.93 | 0.97 mm at FBT_R | 106, FoS 4.09, 1.15 mm | 109, FoS 3.99 |
+| Braking 1.5 g | 95 | RRK-RT1_L | 4.57 | 0.48 mm at FB_L_R | 88, FoS 4.93, 0.47 mm | 86, FoS 5.07 |
 | Bump 3 g total | 163 | RRK-RT1_L | 2.67 | 0.34 mm at RRK_R | 166, FoS 2.62, 0.35 mm | 162, FoS 2.68 |
-| Corner + brake | 100 | FS2_L-FH_L_R | 4.35 | 1.24 mm at FS2_L_R | 106, FoS 4.10, 1.41 mm | 107, FoS 4.08 |
+| Corner + brake | 100 | FS2_L-FH_L_R | 4.35 | 1.23 mm at FS2_L_R | 106, FoS 4.10, 1.41 mm | 107, FoS 4.08 |
 
-Source: `sim/stress/frame_fe_report.txt` (2026-11-28 19:25). The lowest factor of safety is still the bump case, 2.67 (was 2.62).
+Source: `sim/stress/frame_fe_report.txt` (2026-11-29 11:42). The lowest factor of safety is still the bump case, 2.67 (was 2.62).
 
 **Bump stress rose, but not because of the diagonals.** It went from 123 MPa (2026-11-17) to 163 MPa, then 162 MPa at the weldment mass, and 166 MPa without RT1-RRK (2026-11-25). Without any diagonals, on the same loads, it is also 166 MPa: RT1-RRK was the only diagonal that unloaded the rocker-mount tube.
 

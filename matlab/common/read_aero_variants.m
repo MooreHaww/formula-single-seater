@@ -10,8 +10,8 @@ function V = read_aero_variants(file)
 %   as-built car, the default of car_from_params):
 %     variant      A, B, C, D, CP, CPF (CP with the F rear-wing supports of
 %                  docs/wing_supports_plan.md) CPFF (CPF plus J front-wing
-%                  supports) or CPG (CP with the ridged G rear supports): CFD only, the CAD has no supports;
-%                  FINAL (2026-11-28): the final car, CPFF's geometry re-run as FINAL_bl1 (CFD only, not the default)
+%                  supports) or CPG (CP with the ridged G rear supports): CFD rows; the CAD has CPFF's F and J supports since 2026-11-28;
+%                  FINAL (2026-11-28): the final car, CPFF's geometry re-run as FINAL_bl1 (the default car; the same supports are in the CAD)
 %     ClA          m2, positive = downforce
 %     CdA          m2
 %     aero_front   fraction of the aero load on the front axle, including the

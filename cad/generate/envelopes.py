@@ -26,6 +26,23 @@ Positions and sizes (car axes: X rearward from the front axle, Y right, Z up, mm
   motor      cylinder motor_diameter x motor_length, axis Y, at (motor_x, 0, motor_z)
   diff       cylinder r 80, half-length 150, axis Y, on the rear axle (as frame_layout.m)
   ...        the rest: see each builder.
+
+Packaging fixes, 2026-11-29 (envelopes only; frame, hardpoints, wheels, bodywork, wings and
+supports unchanged; every envelope keeps its mass):
+  torso      the frame_layout box with its lower rear corner cut off behind the seat-back line.
+             FS Rules T4.3.4 put the template's 200 mm circles on the seat back, so the seat back
+             runs parallel to the hip-shoulder line, 100 mm (one circle radius) behind it. The new
+             torso lies inside the old box, so the frame_layout.m tube check still holds.
+  seat       follows that line (15 mm shell, up to where it meets the main-hoop plane); pan 17 mm
+             (z 103..120) so it keeps 10 mm from the floor tubes (tops at 92.7)
+  legs       the frame_layout box with an 80 mm gap between the legs (y +-40) for x 200..700,
+             where the steering column passes; still inside the old box
+  steering   column in three pieces with two U-joints, through the gap in the front frame:
+             up from the pinion in front of the FS1_U-FS2_U diagonal, under FBT_cross, under the
+             nose skin, then up between the legs to the wheel; wheel 260 wide x 200 high (flat top
+             and bottom), centred halfway between the legs-box top (430) and the front-hoop top
+  dampers    front: along X on top of the front box (y +-215, z 390), clear of the nose skin
+  LV box     behind the seat back, low, ahead of the motor (was in the legs and the column path)
 """
 from __future__ import annotations
 
@@ -90,7 +107,34 @@ def driver_geometry(p):
     legs = (200.0, hip[0], -190.0, 190.0, 150.0, 430.0)
     torso = (min(hip[0], sh[0]) - 60, min(max(hip[0], sh[0]) + 60, p["main_hoop_x"]), -230.0, 230.0, hip[1] - 60, sh[1] + 40)
     helmet = (sh[0] + 200 * math.sin(a), 0.0, sh[1] + 200 * math.cos(a), 150.0)
-    return {"hip": hip, "shoulder": sh, "legs": legs, "torso": torso, "helmet": helmet}
+    # seat-back line (2026-11-29): parallel to hip-shoulder, 100 mm behind it (FS T4.3.4: the 200 mm
+    # circles sit on the seat back). u along the back (up), n normal to it (rearward and down)
+    u = (math.sin(a), math.cos(a))
+    n = (math.cos(a), -math.sin(a))
+    b0 = (hip[0] + 100.0 * n[0], hip[1] + 100.0 * n[1])
+    return {"hip": hip, "shoulder": sh, "legs": legs, "torso": torso, "helmet": helmet, "back_point": b0, "back_u": u, "back_n": n}
+
+
+def x_on_back(g, z, offset=0.0):
+    """x of the seat-back line (moved offset mm along n) at height z."""
+    (bx, bz), (ux, uz), (nx, nz) = g["back_point"], g["back_u"], g["back_n"]
+    px, pz = bx + offset * nx, bz + offset * nz
+    return px + (z - pz) * ux / uz
+
+
+def prism_xz(pts, y0, y1):
+    """polygon in the XZ plane (x, z points), extruded from y0 to y1."""
+    ring = [Vector(x, y0, z) for x, z in pts]
+    return extrude(Face(Wire.make_polygon(ring, close=True)), amount=y1 - y0, dir=(0, 1, 0))
+
+
+def behind_back(g, offset0, offset1, y0, y1):
+    """band between offset0 and offset1 mm behind the seat-back line, long enough to cut anything."""
+    (bx, bz), (ux, uz), (nx, nz) = g["back_point"], g["back_u"], g["back_n"]
+    pts = []
+    for t, o in ((-1500, offset0), (1500, offset0), (1500, offset1), (-1500, offset1)):
+        pts.append((bx + t * ux + o * nx, bz + t * uz + o * nz))
+    return prism_xz(pts, y0, y1)
 
 
 def build_all(p):
@@ -99,31 +143,50 @@ def build_all(p):
     L, rr = p["wheelbase"], p["tyre_rolling_radius"]
     # ---- driver
     g = driver_geometry(p)
-    torso = box(*g["torso"])
-    legs = box(*g["legs"]) - torso
+    tbox = box(*g["torso"])
+    torso = tbox - behind_back(g, 0.0, 1500.0, -300.0, 300.0)
+    legs = box(*g["legs"]) - tbox - box(g["legs"][0] - 1.0, 700.0, -40.0, 40.0, g["legs"][4] - 1.0, g["legs"][5] + 1.0)
     hx, hy, hz, hr = g["helmet"]
-    head = (Pos(hx, hy, hz) * Sphere(hr)) - torso
-    out["env_driver_torso"] = (torso, "box x %.0f..%.0f, y +-230, z %.0f..%.0f (frame_layout.m)" % (g["torso"][0], g["torso"][1], g["torso"][4], g["torso"][5]))
-    out["env_driver_legs"] = (legs, "box x 200..%.0f, y +-190, z 150..430, minus the torso box (frame_layout.m)" % g["legs"][1])
+    head = (Pos(hx, hy, hz) * Sphere(hr)) - tbox
+    xb120 = x_on_back(g, g["torso"][4])
+    out["env_driver_torso"] = (torso, "box x %.0f..%.0f, y +-230, z %.0f..%.0f (frame_layout.m) minus what lies behind the seat-back line (x %.0f at z %.0f, 40 deg; FS T4.3.4)" % (g["torso"][0], g["torso"][1], g["torso"][4], g["torso"][5], xb120, g["torso"][4]))
+    out["env_driver_legs"] = (legs, "box x 200..%.0f, y +-190, z 150..430 (frame_layout.m) minus the torso box and a gap y +-40 between the legs for x 200..700" % g["legs"][1])
     out["env_driver_head"] = (head, "sphere r 150 at (%.0f, 0, %.0f), minus the torso box (frame_layout.m)" % (hx, hz))
-    # ---- seat: 20 mm pan under the torso and thighs, 15 mm back behind the torso box (main hoop plane)
+    # ---- seat: 17 mm pan under the thighs and hips (10 mm above the floor tubes), 15 mm shell along the seat-back line
     t0 = g["torso"]
-    pan = box(600.0, t0[1], -200.0, 200.0, t0[4] - 20.0, t0[4])
-    back = box(t0[1], t0[1] + 15.0, -200.0, 200.0, t0[4] - 20.0, 600.0)        # top below the helmet sphere
-    out["env_seat"] = (pan + back, "pan x 600..%.0f z %.0f..%.0f, back x %.0f..%.0f z up to 600, y +-200" % (t0[1], t0[4] - 20, t0[4], t0[1], t0[1] + 15))
+    zp0, zp1 = 103.0, t0[4]
+    z_top = t0[4] + (p["main_hoop_x"] - x_on_back(g, t0[4])) * g["back_u"][1] / g["back_u"][0]     # back line meets the main-hoop plane
+    pan = box(600.0, x_on_back(g, zp1), -200.0, 200.0, zp0, zp1)
+    back = behind_back(g, 0.0, 15.0, -200.0, 200.0) & box(500.0, 1500.0, -200.0, 200.0, zp0, z_top)
+    out["env_seat"] = (pan + back, "pan x 600..%.0f z %.0f..%.0f; shell 15 mm behind the seat-back line from z %.0f to %.0f (where it meets the main-hoop plane), y +-200" % (x_on_back(g, zp1), zp0, zp1, zp0, z_top))
     # ---- steering: rack on the tie-rod inner points, column from the pinion to the wheel,
     # wheel 260 mm across just behind the front hoop, its top below the front-hoop top (FS rule)
     tx, ty, tz = p["f_tierod_in_x"], p["f_tierod_in_y"], p["f_tierod_in_z"]
     rack = cyl_y(tx, tz, 20.0, -(ty - 45.0), ty - 45.0)
     out["env_steering_rack"] = (rack, "cylinder r 20 along Y, y +-%.0f (tie-rod inner points at +-%.0f: 45 mm left for the rack bar), x %.0f, z %.1f" % (ty - 45, ty, tx, tz))
     pin = (tx, 0.0, tz + 20.0)
-    wc = (p["front_hoop_x"] - 50.0, 0.0, 480.0)
-    d = Vector(*wc) - Vector(*pin)
-    u = d.normalized()
-    col = cyl_between(Vector(*pin) + u * 25, (wc[0] - 15 * u.X, 0.0, wc[2] - 15 * u.Z), 15.0)   # starts 25 mm up the column, clear of the rack
-    out["env_steering_column"] = (col, "cylinder r 15 from the pinion (%.0f, 0, %.0f) to the wheel hub (%.0f, 0, %.0f)" % (pin[0], pin[2], wc[0], wc[2]))
-    wheel = Solid.make_cylinder(130.0, 30.0, Plane(origin=Vector(*wc) - u * 15, z_dir=u))
-    out["env_steering_wheel"] = (wheel, "disc d 260 x 30 at (%.0f, 0, %.0f), square to the column (%.1f deg up)" % (wc[0], wc[2], math.degrees(math.atan2(u.Z, u.X))))
+    # 2026-11-29: three pieces, two U-joints (sphere r 20), through the gap in the front frame:
+    #   U1 just above the pinion, 50 mm below FBT_cross (z 430: 12.7 tube + 10 clear + 15 column + margin),
+    #      in front of the FS1_U-FS2_U diagonal (which crosses the centreline at x 5, z 275);
+    #   U2 just inside the gap between the legs (x 220); the piece U1-U2 stays 8 mm under the nose skin's dip
+    #      (inner surface z 414 at x 160);
+    #   wheel centre halfway between the legs-box top (430) and the front-hoop top (front_hoop_height + 80 = 680)
+    u1 = (tx + 10.0, 0.0, 380.0)
+    u2 = (220.0, 0.0, 395.0)
+    fh_top = p["front_hoop_height"] + 80.0
+    wc = (p["front_hoop_x"] - 50.0, 0.0, (430.0 + fh_top) / 2)
+    u = (Vector(*wc) - Vector(*u2)).normalized()
+    d0 = (Vector(*u1) - Vector(*pin)).normalized()
+    hub = (wc[0] - 15 * u.X, 0.0, wc[2] - 15 * u.Z)
+    col = cyl_between(Vector(*pin) + d0 * 25, u1, 15.0) + cyl_between(u1, u2, 15.0) + cyl_between(u2, hub, 15.0)
+    col = col + (Pos(*u1) * Sphere(20.0)) + (Pos(*u2) * Sphere(20.0))
+    out["env_steering_column"] = (col, "three cylinders r 15, U-joints r 20: pinion (%.0f, 0, %.0f) -> (%.0f, 0, %.0f) -> (%.0f, 0, %.0f) -> wheel hub (%.0f, 0, %.0f)" % (pin[0], pin[2], u1[0], u1[2], u2[0], u2[2], hub[0], hub[2]))
+    ydir = Vector(0, 1, 0)
+    wdisc = Solid.make_cylinder(130.0, 30.0, Plane(origin=Vector(*wc) - u * 15, x_dir=ydir, z_dir=u))
+    ly = u.cross(ydir)                                     # the box plane's local y (in the wheel plane)
+    wcut = Solid.make_box(270.0, 200.0, 40.0, Plane(origin=Vector(*wc) - ydir * 135 - ly * 100 - u * 20, x_dir=ydir, z_dir=u))
+    wheel = wdisc & wcut
+    out["env_steering_wheel"] = (wheel, "disc d 260 x 30 cut flat to 200 high (FS-style wheel) at (%.0f, 0, %.0f), square to the upper column (%.1f deg up); top below the front-hoop top %.0f" % (wc[0], wc[2], math.degrees(math.atan2(u.Z, u.X)), fh_top))
     # ---- rockers and dampers (per corner)
     for c in CORNERS:
         s = 1 if c[1] == "R" else -1
@@ -138,10 +201,17 @@ def build_all(p):
         rk = Solid.make_cylinder(40.0, 20.0, Plane(origin=(piv[0] - 10.0, s * piv[1], piv[2]), z_dir=(1, 0, 0)))
         dpr = math.dist(piv, pr)
         out[f"env_rocker_{c}"] = (rk, "disc r 40 x 20, axis X, on the rocker mount node %s_%s (%.0f, %+.0f, %.0f); takes the pushrod end %.0f mm away" % (name_piv, c[1], piv[0], s * piv[1], piv[2], dpr))
-        zd = piv[2] + 48.0                  # damper above the rocker mount cross tube, 10 mm clear (12.7 + 10 + 25)
-        y_out, y_in = piv[1] - 40.0, piv[1] - 240.0
-        dm = cyl_y(piv[0], zd, 25.0, s * y_in, s * y_out)
-        out[f"env_damper_{c}"] = (dm, "spring/damper cylinder d 50, 200 long, along Y from y %+.0f to %+.0f at x %.0f, z %.0f (inner anchor not designed)" % (s * y_out, s * y_in, piv[0], zd))
+        if c[0] == "F":
+            # 2026-11-29: along X on top of the front box, 10 mm under the nose skin (its dip: inner surface z 414 at x 160),
+            # beside the legs (y 190) and inside the FBT-FS2_U tubes; front end 35 mm behind the rocker node
+            yd, zd = 215.0, 380.0
+            dm = cyl_between((piv[0] + 35.0, s * yd, zd), (piv[0] + 235.0, s * yd, zd), 25.0)
+            out[f"env_damper_{c}"] = (dm, "spring/damper cylinder d 50, 200 long, along X from x %.0f to %.0f at y %+.0f, z %.0f (anchors not designed)" % (piv[0] + 35, piv[0] + 235, s * yd, zd))
+        else:
+            zd = piv[2] + 48.0                  # damper above the rocker mount cross tube, 10 mm clear (12.7 + 10 + 25)
+            y_out, y_in = piv[1] - 40.0, piv[1] - 240.0
+            dm = cyl_y(piv[0], zd, 25.0, s * y_in, s * y_out)
+            out[f"env_damper_{c}"] = (dm, "spring/damper cylinder d 50, 200 long, along Y from y %+.0f to %+.0f at x %.0f, z %.0f (inner anchor not designed)" % (s * y_out, s * y_in, piv[0], zd))
         # brake: disc r 50..95 x 6 in the wheel's centre plane, caliper behind the wheel centre (radial 55..100, +-40, 40 wide)
         xw = 0.0 if c[0] == "F" else L
         ht = (p["track_front"] if c[0] == "F" else p["track_rear"]) / 2
@@ -175,7 +245,7 @@ def build_all(p):
     xi, zi = p["x_inverter_hv"], p["z_inverter_hv"]
     out["env_inverter"] = (box(xi - 85, xi + 85, -140, 140, zi - 60, zi + 60), "box 170 x 280 x 120 centred at the budget position (%.0f, 0, %.0f)" % (xi, zi))
     xl, zl = p["x_lv_electronics"], p["z_lv_electronics"]
-    out["env_lv_electronics"] = (box(xl - 60, xl + 60, -150, 150, zl - 30, zl + 30), "box 120 x 300 x 60 centred at the budget position (%.0f, 0, %.0f)" % (xl, zl))
+    out["env_lv_electronics"] = (box(xl - 60, xl + 60, -150, 150, zl - 30, zl + 30), "box 120 x 300 x 60 centred at the budget position (%.0f, 0, %.0f): behind the seat back, low, ahead of the motor (2026-11-29)" % (xl, zl))
     return out
 
 
@@ -209,6 +279,9 @@ def selftest():
     ok = abs(g["shoulder"][0] - 1209.96) < 0.05 and abs(g["helmet"][0] - 1338.52) < 0.05 and abs(g["helmet"][2] - 762.19) < 0.05
     # torso box: x 850 - 60 = 790 .. min(1209.96 + 60, 1250) = 1250, z 120 .. 648.98
     ok = ok and g["torso"][0] == 790 and g["torso"][1] == 1250 and abs(g["torso"][5] - 648.98) < 0.05
+    # seat-back line: hip + 100 (cos 40, -sin 40) = (850 + 76.60, 180 - 64.28) = (926.60, 115.72); at z 120 it is
+    # 4.28 mm higher, so x = 926.60 + 4.28 tan 40 = 930.19
+    ok = ok and abs(g["back_point"][0] - 926.60) < 0.01 and abs(g["back_point"][1] - 115.72) < 0.01 and abs(x_on_back(g, 120.0) - 930.19) < 0.01
     sums = {}
     for line, kg, _ in masses(p).values():
         sums[line] = sums.get(line, 0) + kg

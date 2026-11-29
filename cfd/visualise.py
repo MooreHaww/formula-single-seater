@@ -11,7 +11,7 @@ Variants (labels in every picture):
     D  run D_AB  wake-tuned, as-built bodywork, diffuser 12 deg (NOT D's 14 deg:
                  14 deg did not mesh on this bodywork), 1 prism layer
     FINAL  run FINAL_bl1  the final car (2026-11-28): C (CP) with the F rear and J front
-                 wing supports, i.e. CPFF's geometry (CFD only: the CAD has no supports), 1 prism layer
+                 wing supports, i.e. CPFF's geometry (in the CAD too since 2026-11-28), 1 prism layer
 B, C and D share the as-built bodywork (SolidWorks nose, sidepods, 10 mm floor
 plate) since 2026-11-25; A has the older CFD bodywork (see cfd/geometry_notes.md).
 The pictures of the older B and D (simplified bodywork) are no longer on disk.
@@ -33,7 +33,9 @@ Steps (each reads what the step before it wrote):
     anims    <out>/<V>_orbit / _sweep / _buildup .mp4 + .gif
     compare  old_models/media/cfd/vis/compare_ABCD.png + .mp4 + .gif
     smoke    <out>/smoke_<V>.mp4 + .gif (C, D, A, FINAL), old_models/.../smoke_ABD.mp4 + .gif and
-             media/cfd/vis/smoke_C_FINAL.mp4 + .gif (C against the final car)
+             media/cfd/vis/smoke_C_FINAL.mp4 + .gif (C against the final car) and
+             media/cfd/vis/smoke_FINAL_orbit.mp4 (camera once round the mirrored car, MP4 only)
+             + FINAL_orbit_still.png
     <out> is media/cfd/vis/ for FINAL and old_models/media/cfd/vis/ for A, B, C and D (see out_path).
     all      everything above, in that order
 
@@ -42,6 +44,7 @@ Usage:
     .venv/Scripts/python cfd/visualise.py smoke C          # one smoke film (C, D or A)
     .venv/Scripts/python cfd/visualise.py smoke ABD        # the A-B-D smoke side by side
     .venv/Scripts/python cfd/visualise.py smoke C_FINAL    # C (run CP) above the final car
+    .venv/Scripts/python cfd/visualise.py smoke FINAL_orbit   # the orbiting-camera smoke film of the final car
     .venv/Scripts/python cfd/visualise.py stills FINAL     # the final car's stills
     .venv/Scripts/python cfd/visualise.py anims C --only orbit   # one film (orbit, sweep, buildup)
     .venv/Scripts/python cfd/visualise.py stills A B       # some variants
@@ -120,6 +123,8 @@ VARIANTS = {   # label -> (run folder, title)
 }
 SMOKE_VARIANTS = ("C", "D", "A", "FINAL")
 SIDE_FILMS = {"ABD": ("A", "B", "D"), "C_FINAL": ("C", "FINAL")}   # smoke side-by-side films: token -> rows
+ORBIT_FILMS = {"FINAL_ORBIT": "FINAL"}   # smoke films with the camera orbiting the car: token (upper case) -> variant
+ORBIT_STILL_AZ = -110.0                  # deg: azimuth of the orbit film's still (front-left, a little more side-on)
 
 GRIDS = {   # name: (origin, spacing, upper corner), metres
     "near": ((-1.30, 0.004, 0.004), 0.0125, (3.40, 0.95, 1.80)),
@@ -131,7 +136,8 @@ CAR_BOX = ((-1.30, 2.60), (2e-4, 0.95), (2e-4, 1.70))   # boundary faces inside 
 CLIM = {"Cp": (-3.0, 1.0), "speed": (0.0, 1.4), "deficit": (0.0, 0.6), "k": (0.0, 8.0), "wx": (-200.0, 200.0)}
 CMAP = {"Cp": "RdBu_r", "speed": "turbo", "deficit": "magma", "k": "viridis", "wx": "coolwarm"}
 BODY_NOTE = ("B, C, D and FINAL are on the same as-built bodywork (D's diffuser is 12 degrees here, not 14; FINAL is "
-             "C with the F rear and J front wing supports, CFD only, 1 prism layer); A is on the older CFD bodywork. ")
+             "C with the F rear and J front wing supports, in the CAD too since 2026-11-28, 1 prism layer); A is on the "
+             "older CFD bodywork. ")
 CAPTION = (BODY_NOTE + "Steady RANS (k-omega SST), half car mirrored, Student mesh of about 1 million cells, 20 m/s. "
            "Only the ranking of the variants is trustworthy, not the absolute values.")
 SMOKE_CAPTION = (BODY_NOTE + "Steady-state RANS solution: the smoke shows time-averaged streamlines, not real unsteady "
@@ -260,12 +266,13 @@ def main(argv=None) -> int:
         return selftest()
     given = [v.upper() for v in a.variants]
     sides = [v for v in given if v in SIDE_FILMS]   # the smoke side-by-side films asked for
-    if sides and a.step != "smoke":
-        ap.error(f"{sides} (smoke side-by-side films) go with the smoke step: visualise.py smoke ABD")
-    labels = [v for v in given if v not in SIDE_FILMS] or ([] if sides else list(VARIANTS))
+    orbits = [v for v in given if v in ORBIT_FILMS]  # the orbiting-camera smoke films asked for
+    if (sides or orbits) and a.step != "smoke":
+        ap.error(f"{sides + orbits} (smoke films) go with the smoke step: visualise.py smoke ABD")
+    labels = [v for v in given if v not in SIDE_FILMS and v not in ORBIT_FILMS] or ([] if (sides or orbits) else list(VARIANTS))
     bad = [v for v in labels if v not in VARIANTS]
     if bad:
-        ap.error(f"unknown variant(s) {bad}; use {' '.join(VARIANTS)} (smoke also {' '.join(SIDE_FILMS)})")
+        ap.error(f"unknown variant(s) {bad}; use {' '.join(VARIANTS)} (smoke also {' '.join(SIDE_FILMS)} FINAL_orbit)")
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     if a.step in ("export", "all"):
@@ -288,6 +295,8 @@ def main(argv=None) -> int:
             vs.smoke_film(load(v))
         for token in (SIDE_FILMS if (not given or a.step == "all") else sides):
             vs.smoke_side_by_side([load(v) for v in SIDE_FILMS[token]])
+        for token in (ORBIT_FILMS if (not given or a.step == "all") else orbits):
+            vs.smoke_orbit(load(ORBIT_FILMS[token]), still_az=ORBIT_STILL_AZ)
     log(f"done in {time.time() - t0:.0f} s; pictures in {OUT} (FINAL) and {OLD_OUT} (A, B, C, D)")
     return 0
 
@@ -327,6 +336,18 @@ def selftest() -> int:
     for got, want in zip(heads, (2.0, 7.0, 12.0)):
         check(f"smoke: particle head X (m), {want / 20:.2f} s old", got, want, 1e-9)
     check("smoke: streak length (m) for a 0.05 s tail", float(np.ptp(np.asarray(poly.points)[0:2, 0])), 1.0, 1e-9)
+    # orbit camera (hand: 480 frames, start -140 deg, r 6.6 m, h 1.35 m about (0.85, 0, 0.45)):
+    # frame 0 at X 0.85 + 6.6 cos(-140) = -4.206 m, frame 240 half a turn later at X 0.85 + 6.6 cos(40) = 5.906 m
+    from vis_smoke import orbit_camera
+    pos0, foc, az0 = orbit_camera(0, 480)
+    pos1, _, az1 = orbit_camera(240, 480)
+    check("orbit: start azimuth (deg)", az0, -140.0, 1e-9)
+    check("orbit: azimuth after half the frames (deg)", az1, 40.0, 1e-9)
+    check("orbit: frame 0 camera X (m)", float(pos0[0]), 0.85 + 6.6 * np.cos(np.deg2rad(-140)), 1e-9)
+    check("orbit: frame 0 X by hand (m)", float(pos0[0]), -4.206, 5e-4)
+    check("orbit: frame 240 camera X (m)", float(pos1[0]), 5.906, 5e-4)
+    check("orbit: horizontal distance to the focus (m)", float(np.hypot(*(pos1 - foc)[:2])), 6.6, 1e-9)
+    check("orbit: camera height above the focus (m)", float(pos1[2] - foc[2]), 1.35, 1e-9)
     print(f"visualise self-test: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 

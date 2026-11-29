@@ -49,6 +49,10 @@ SUP_GRIDS = {
 REAR_RUNS = {"CP_bl1": "CP_bl1: flat 16 mm plate (CP's pylon)", "E_bl1": "E: lens, 3 mm square edges",
              "F_bl1": "F: lens, 5 mm round front edge", "H_bl1": "H: lens, flared 24 mm blunt tail"}
 FRONT_RUNS = {"CP_bl1": "CP_bl1: flat 16 mm plate (CP's pylon)", "J_bl1": "J: lens, 5 mm round front edge"}
+# What the footer says about the CAD (2026-11-29): F and J are the final car's supports, in the CAD since
+# 2026-11-28; E, G, H and K were never in the CAD.
+CAD_NOTE = {"rear": "F is in the CAD since 2026-11-28 (the final car's rear support); E and H are CFD only.",
+            "front": "J is in the CAD since 2026-11-28 (the final car's front support)."}
 ALL_RUNS = ("CP_bl1", "E_bl1", "F_bl1", "H_bl1", "J_bl1", "CPFF_bl1")
 
 
@@ -212,7 +216,7 @@ def support_film(which: str, runs: dict, stem: Path, gif_width=None, gif_every=4
                                "speed; slow (blue) streaks beside or behind a support mark separated air. Steady RANS "
                                "(k-omega SST), half-car Student mesh, 1 prism layer, 20 m/s: the smoke shows time-averaged "
                                "streamlines, not real unsteady turbulence. One run per variant; only the ranking is "
-                               "trustworthy. CFD only: the CAD has no supports.", bar, dark=True))
+                               "trustworthy. " + CAD_NOTE[which], bar, dark=True))
         last = panel
     for col in cols:
         for kind in ("side", "top"):
@@ -249,7 +253,8 @@ def step_wake():
     vr.compare_video(datas, parts, stem=stem, title="CP_bl1 vs CPFF (wing supports): downforce distribution and the wake",
                      caption=("Both on CP's as-built bodywork, 1 prism layer. Steady RANS (k-omega SST), half car mirrored, "
                               "Student mesh, 20 m/s. One run per variant: the follower's-window q-ratio differs by 0.01 at "
-                              "most, below what this mesh resolves. CFD only: the CAD has no supports."))
+                              "most, below what this mesh resolves. CPFF is the final car's geometry: the CAD has the same J and F "
+                              "supports since 2026-11-28."))
     for f in (stem.with_suffix(".mp4"), stem.with_suffix(".gif")):
         log(f"   {f.relative_to(ROOT)} {f.stat().st_size / 1e6:.2f} MB")
 

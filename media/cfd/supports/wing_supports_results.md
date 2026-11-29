@@ -111,7 +111,7 @@ Notes:
 - **Mesh independence near the support.** The support faces use the wing's 12 mm face size; there was no refinement study. y+ is about 87 on the supports (wall functions).
 - **Lap time and cornering balance with the new forces:** `params/aero_variants.csv` was not changed (CP data untouched), and the lap sim was not run.
 - **Structure:** stiffness, strength, flutter of a 16 mm lens over 650 mm, and attachment to the frame and the wing.
-- **The SOLIDWORKS model:** this round is CFD only, so there is no CAD of the supports.
+- **The SOLIDWORKS model:** this round was CFD only, so at the time there was no CAD of the supports. Since 2026-11-28 the SOLIDWORKS model has the F rear and J front supports (the final car, FINAL = CPFF's geometry); E, G, H and K were never in the CAD.
 - **The CP comparison point is a snapshot:** CP's pylon force is from the saved last iteration, not a 200-iteration mean. For CP_bl1 the zone's snapshot and mean differ by under 0.1 %, so the pylon value should be close.
 
 ---
@@ -240,9 +240,9 @@ Where the numbers come from:
 - **Other front designs:** rounded or chamfered flat plates, and other chords, thicknesses or positions.
 - **Yaw, crosswind, unsteady flow, 2 prism layers.**
 - **Structure.** The front supports carry the front wing (about 470 N of downforce at 20 m/s, plus its mass). Their stiffness, strength and attachment to the nose and the frame are not designed.
-- **The SOLIDWORKS model and v1.0.0 have no supports**: this is CFD only.
-  - CPFF is a CFD-only row in `params/aero_variants.csv`.
-  - CP stays the default car, and its data are unchanged.
+- **v1.0.0 has no supports.** Since 2026-11-28 the SOLIDWORKS model has the F rear and J front supports (the final car, FINAL = CPFF's geometry); E, G, H and K were never in the CAD.
+  - CPFF is a CFD row in `params/aero_variants.csv`; FINAL is the same geometry.
+  - At the time CP stayed the default car; since 2026-11-28 the default is FINAL. CP's data are unchanged.
 
 # Finishing round: pictures, G and K again (2026-11-28)
 
@@ -345,4 +345,4 @@ Where the numbers come from:
 - **K has no same-mesh reference.** Neither CP nor J meshes on fix B, so K's totals and lap time are not compared, and K vs J is inside the mesh effect.
 - **A common mesh fix for every variant.** None was found. A geometry change at the flap trailing-edge ends, made in all variants at once, would give one, but it means a new CP reference.
 - **The films.** They show the steady mean flow, not unsteady shedding or the smoke of a real tunnel. The grids are 4 mm and 2 mm, so they are coarser than the boundary layer.
-- **Everything listed in the earlier rounds:** yaw, 2 prism layers, mesh independence at the supports, structure, CAD. **The SOLIDWORKS model and v1.0.0 have no supports.** CPG is a CFD-only row in `params/aero_variants.csv` like CPF and CPFF, and CP stays the default car.
+- **Everything listed in the earlier rounds:** yaw, 2 prism layers, mesh independence at the supports, structure, CAD. **v1.0.0 has no supports.** Since 2026-11-28 the SOLIDWORKS model has the F rear and J front supports (the final car, FINAL = CPFF's geometry); E, G, H and K were never in the CAD. CPG is a CFD-only row in `params/aero_variants.csv`, like CPF; at the time CP stayed the default car (FINAL since 2026-11-28).

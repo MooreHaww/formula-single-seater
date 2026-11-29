@@ -32,4 +32,4 @@ PASS  fw_support_R touches fw_main: gap 0.00 mm, overlap 0.0 mm3 (rule: touching
 PASS  fw_support_R touches nose: gap 0.00 mm, overlap 0.0 mm3 (rule: touching, no overlap)
 PASS  fw_support_L touches fw_main: gap 0.00 mm, overlap 0.0 mm3 (rule: touching, no overlap)
 PASS  fw_support_L touches nose: gap 0.00 mm, overlap 0.0 mm3 (rule: touching, no overlap)
-INFO  packaging: 22 clash(es) for 28 envelopes, listed in packaging_report.txt (findings, not rule failures)
+INFO  packaging: 12 clash(es) for 28 envelopes, listed in packaging_report.txt (findings, not rule failures)

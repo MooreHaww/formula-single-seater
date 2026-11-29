@@ -108,7 +108,7 @@ if opts.write
     fid = fopen(fullfile(md, 'support_sensitivity.md'), 'w');
     fprintf(fid, '# Wing supports: lap-time and balance sensitivity (%s)\n\n', strjoin(names, ' vs '));
     fprintf(fid, 'Written by `matlab/lapsim/support_sensitivity.m` on %s, at the current mass and CG of `params/car_params.txt`. Written as a sensitivity study; since 2026-11-28 the CAD has the F and J supports and **FINAL (= CPFF''s geometry, run FINAL_bl1) is the default car**, so the CPFF column is the car. ', datestr(now, 'yyyy-mm-dd')); %#ok<TNOW1,DATST>
-    fprintf(fid, 'CPF = CP with the F rear-wing supports; CPFF = CPF plus the front-wing supports of the front-wing round; CPG = CP with the ridged G rear-wing supports (run G_bl1ta, also mesh fix A); all CFD only. ');
+    fprintf(fid, 'CPF = CP with the F rear-wing supports; CPFF = CPF plus the front-wing supports of the front-wing round; CPG = CP with the ridged G rear-wing supports (run G_bl1ta, also mesh fix A). CPFF''s F and J supports are in the CAD since 2026-11-28; CPF (F alone) and CPG are CFD only. ');
     fprintf(fid, 'All cars come from runs meshed with 1 prism layer (%s); everything else (mass, tyres, roll centres, lap-sim settings) is the same. ', strjoin(runs, ', '));
     fprintf(fid, 'CP''s own run-to-run aero spread is about 2.2 %% in ClA; only the ranking of CFD variants is trustworthy. ');
     fprintf(fid, '**Band** = the largest change in that result when CP_bl1''s ClA or CdA is raised, or its front share lowered, by 2.2 %% (one at a time); a difference inside the band is not claimed.\n\n');

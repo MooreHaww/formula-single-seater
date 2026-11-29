@@ -56,11 +56,11 @@ Ring 5 lives here. Ansys Student 2026 R1 (Fluent), driven entirely from Python (
 - Results: the front-wing section of `../media/cfd/supports/wing_supports_results.md`.
 
 **Status 2026-11-28 (final car):**
-- FINAL = the final car: CP's bodywork and wings with the F rear and J front wing supports, exactly CPFF's geometry (`GEOMETRY_OF` in `fluent_halfcar.py`; no new STEP files). CFD only: the CAD has no supports.
+- FINAL = the final car: CP's bodywork and wings with the F rear and J front wing supports, exactly CPFF's geometry (`GEOMETRY_OF` in `fluent_halfcar.py`; no new STEP files). The CAD has the same F and J sections since 2026-11-28.
 - 2 prism layers (as CP): 1,082,944 cells, over the 1,048,576 limit on the first try, so no further 2-layer tries. Run FINAL_bl1 has 1 layer: 989,695 cells, the same mesh as CPFF_bl1 (same cells, faces per zone and quality).
 - FINAL_bl1 reproduces CPFF_bl1 byte for byte (`forces.out` and the wake planes): Fluent is deterministic on the same mesh, so FINAL is CPFF's result under the final name, not a second sample.
 - ClA 4.133, CdA 1.684, L/D 2.454, front share 0.397: against CP_bl1 (same layers) ClA +3.9 % (beyond the 2.2 % noise), CdA +1.0 % (inside), front share -0.033. Against row CP (2 layers): ClA +6.2 %, CdA +1.4 %. Table in `../media/cfd/cfd_results.md` (section "Final car") and `results/final_table.csv`.
-- Row FINAL in `params/aero_variants.csv` (CFD only). CP stays the lap-sim default until the CAD mass is updated.
+- Row FINAL in `params/aero_variants.csv`. FINAL is the lap-sim default since 2026-11-28, and the CAD has the same F and J supports.
 - Pictures `../media/cfd/vis/FINAL_*.png`; films `smoke_FINAL` and `smoke_C_FINAL` (MP4 6.2 / 6.5 MB, git-ignored; `smoke_C_FINAL.gif` 3.7 MB is kept for the README).
 - Steady RANS ranking only, one run per variant.
 

@@ -1,5 +1,65 @@
 # README statements made stale by FINAL as the default car (2026-11-28)
 
+## 2026-11-29 (later): films re-rendered without "the CAD has no supports"
+
+The five uploaded films below carried the false footer "CFD only: the CAD has no supports" (or "FINAL ... CFD only"); they were re-rendered with the corrected wording, so their old upload links were replaced by markers. No README prose carried the statement.
+
+| Line | Old | New |
+|---|---|---|
+| 354 | user-attachments link `dcbb599d-...` (smoke_FINAL) | `**>>> UPLOAD VIDEO HERE: smoke_FINAL.mp4 <<<**` |
+| 369 | link `9b10d0ed-...` (smoke_C_FINAL) | `**>>> UPLOAD VIDEO HERE: smoke_C_FINAL.mp4 <<<**` |
+| 377 | link `c5b9cab8-...` (supports_rear) | `**>>> UPLOAD VIDEO HERE: supports_rear.mp4 <<<**` |
+| 385 | link `0fd92e84-...` (supports_front) | `**>>> UPLOAD VIDEO HERE: supports_front.mp4 <<<**` |
+| 393 | link `f51b1433-...` (wake) | `**>>> UPLOAD VIDEO HERE: wake_CP_bl1_CPFF.mp4 <<<**` |
+
+## 2026-11-29: README lines changed after the packaging fix (CG re-run)
+
+**Status: done (2026-11-29, CG re-run session).** The packaging fix moved the CG with driver from 894.9 / 319.9 mm (42.26 % front) to 895.9 / 323.7 mm (42.20 %); the mass is unchanged (302.56 kg). Everything that depends on the CG was re-run with FINAL's aero, and the README lines below were changed in place. Line numbers are those of the edited `README.md` (old and new numbering agree up to line 245; a 6-line bullet was inserted at 246). Sources: `media/final_car_comparison.md` (now with the CG effect in two steps, 11-28 and 11-29), `media/results_table.md`, `media/lap_time_table.md`, `sim/stress/frame_fe_report.txt`, `media/showcase/lap_video_report.txt`. The CAD session's own README edits (mass row 77, packaging study, clash bullet 245) are not listed here.
+
+| Line | Statement | Old | New |
+|---|---|---|---|
+| 10 | Headline lap times | autocross 61.46 s four-wheel | 61.48 s |
+| 73 | Results "re-run on" | 2026-11-28, at the reconciled CG | 2026-11-29, at the CG after the packaging fixes |
+| 79 | Autocross row | 61.46 s four-wheel | 61.48 s |
+| 82 | Simulink 75 m against MATLAB | 4.3476 s against 4.3476 s | 4.3456 s against 4.3456 s |
+| 84 | Cornering balance at 45 m | 117.4 km/h, +0.6 %, neutral at 40.0 % | 117.5 km/h, +0.5 %, neutral at 39.9 % (still front axle first; FINAL 39.7 %) |
+| 86 | Ride | wheel rates 21.36 / 36.87 N/mm, roll split 38.7 % | 21.32 / 36.92 N/mm, 38.6 % |
+| 98 | CG effect definition | 2026-11-28 step only | adds the 2026-11-29 step (319.9 → 323.7 mm, 42.26 → 42.20 %): at most +0.02 s per lap, −0.16 points of 45 m balance |
+| 109 | Skidpad four-wheel row | 5.013 / 5.016 / 5.010 / 4.986; CG +0.003 | 5.013 / 5.019 / 5.013 / 4.989; CG +0.006; aero −0.024 (same) |
+| 110 | Autocross point-mass row | 61.165 / 61.037 / 60.754; CG +0.037; aero −0.283 | 61.159 / 61.031 / 60.749; CG +0.031; aero −0.282 |
+| 111 | Autocross four-wheel row | 62.155 / 62.012 / 61.462; CG +0.047; aero −0.550 | 62.179 / 62.037 / 61.485; CG +0.072; aero −0.552 |
+| 112 | Fast circuit point-mass row | 82.975; CG +0.003 | 82.974; CG +0.002 (aero +0.154, same) |
+| 113 | Fast circuit four-wheel row | 83.068 / 83.065; CG −0.008; layer −0.003; aero +0.091 | 83.076 / 83.072; CG 0; layer −0.004; aero +0.084 |
+| 114 | 0–100 row | 3.492 / 3.486 / 3.460; CG +0.020 | 3.489 / 3.483 / 3.457; CG +0.017 (aero −0.026, same) |
+| 115 | Grip speed at 45 m row | 113.1 / 114.0 / 117.4; CG +0.1; aero +3.4 | 112.9 / 113.9 / 117.5; CG 0; aero +3.6 |
+| 116 | Balance at 45 m row | −5.67 / −5.38 / +0.63; CG +0.75; aero +6.01 | −5.83 / −5.54 / +0.46; CG +0.59; aero +6.00 |
+| 118 | Frame FoS bump row | 2.652 / 2.672 / 2.672 / 2.672; CG +0.020 | 2.638 / 2.667 / 2.667 / 2.667; CG +0.028 (old column moved: frame_fe bug fix, see the log) |
+| 119 | Frame FoS cornering row | 4.151 / 4.110 / 4.080 / 3.954; CG −0.041; layer −0.031; aero −0.126 | 4.122 / 4.084 / 4.054 / 3.929; CG −0.038; layer −0.030; aero −0.125 |
+| 120 | Frame FoS braking row | 4.949 / 5.034 / 4.936 / 4.560; CG +0.085; aero −0.376; band 0.082 | 4.932 / 5.043 / 4.945 / 4.568; CG +0.111; aero −0.377; band 0.083 |
+| 121 | Following penalty autocross row | 2.149 / 2.126 / 2.141; CG +0.006 | 2.148 / 2.125 / 2.140; CG +0.005 |
+| 122 | Following penalty fast circuit row | FINAL 1.149 | 1.148 |
+| 129 | Fast circuit, FINAL slower than CP_bl1 | 0.09 to 0.15 s | 0.08 to 0.15 s |
+| 131 | CG effect size | at most +0.05 s per lap | at most +0.07 s per lap |
+| 133 | Old column against v1.0.0 | 0.03 in the lowest FoS (2.62 against 2.65) | 0.02 (2.62 against 2.64) |
+| 145 | How C was chosen, autocross | A 66.64 s | A 66.63 s |
+| 156 | Dirty air, B | +1.70 s | +1.69 s |
+| 179 | Torsion and mass | "identical at the old and the new CG" | "changes by less than 0.001 Nm/deg between the old and the new CG" (1476.2697 / 1476.2690 / 1476.2695) |
+| 180 | Diagonals' mass on the autocross | 60.53 to 60.75 s | 60.52 to 60.75 s (+0.23 s, same) |
+| 181 | Stress loads | at the reconciled CG | at the CG after the packaging fixes |
+| 185 | Frame table, cornering | 110 MPa, FoS 3.95 | 111 MPa, FoS 3.93 |
+| 186 | Frame table, braking | FoS 4.56 | FoS 4.57 (95 MPa, same) |
+| 209–211 | Packaging study, clashes needing a frame change | chain; halfshafts vs diagonals and pushrods; rack "overlaps" a diagonal | chain **and diff sprocket**; halfshafts vs pushrods and diagonals; rack **8.4 mm** from the diagonal (10 mm wanted) |
+| 241 | Balance limit | +0.6 / +1.3 %; 0.3 points; neutral 0.400 | +0.5 / +1.2 %; 0.25 points; neutral 0.3995 |
+| 246–251 | Assumptions and limits | (none) | **new bullet**: not checked after the packaging fix (T4.2 cockpit templates, 915 mm pedal distance, HV/LV separation of the LV box, U-joint steering angles, damper anchors and motion ratio) |
+| 263 | Suspension limit, roll split | 38.7 % front | 38.6 % front |
+| 272 | Future work, clashes | "Fix the 20 remaining packaging clashes. They need frame or hardpoint changes" (wrong for the 8 artefacts) | "Fix the 12 remaining static packaging clashes" (frame or hardpoint changes, rack 8.4 mm, chain and diff sprocket) + the 8 artefacts and their fix |
+| 340 | Car build-up video | user-attachments link `8d40dde5-...` (old film) | `**>>> UPLOAD VIDEO HERE: car_buildup.mp4 <<<**` |
+| 398 | Autocross film caption | 61.46 s | 61.48 s |
+| 401 | Autocross video | user-attachments link `804433ae-...` | `**>>> UPLOAD VIDEO HERE: lap_autocross.mp4 <<<**` |
+| 409 | Fast circuit video | user-attachments link `05591a35-...` | `**>>> UPLOAD VIDEO HERE: lap_fast_circuit.mp4 <<<**` |
+
+Not changed (checked): headline mass, aero, skidpad, 0–100 and frame lines (8–11); the aero tables; fast circuit times (83.14 / 83.16 s); 75 m 4.35 s; following penalties +2.14 / +1.15 s; lowest FoS 2.67; torsion 1476 Nm/deg; the limiting axle (still front at 45 and 100 m); grip ±10 % (3.83 / 3.17 s).
+
 **Status: done (2026-11-28, v1.1.0 README rewrite).** Every item below is fixed in the rewritten `README.md`; the line numbers refer to the old README. The `docs/stress_frame.md` items (last table) are fixed too. Some items were not corrected in place: their section is gone, and its content is now in the new "Results" and "How C was chosen" sections. These are the old frame-diagonal lap table, the CPF sensitivity bullets and the A-B-D film captions.
 
 Since 2026-11-28 the default car is **FINAL** (`default_car()`: CP's bodywork and wings with the F rear and J front wing supports, aero row FINAL from CFD run FINAL_bl1), at the reconciled CG of `params/car_params.txt`: 302.56 kg (unchanged), CG with driver x 894.9 mm, z 319.9 mm, 42.26 % front (was 901.5 / 308.9 mm, 41.84 %). The lap sim, cornering balance, load cases, frame stress, accel, Simulink and lap films were re-run. The README text was **not** rewritten; this list is for that job.

@@ -406,7 +406,7 @@ def final_car_section() -> list[str]:
     runs = [r for r in ("CP_bl1", "CP", "CPFF_bl1", "FINAL_bl1") if r in T]
     L = ["## Final car (FINAL, 2026-11-28)", "",
          "FINAL is the final car: CP's bodywork and wings with the F rear and J front wing supports, i.e. the geometry of "
-         "CPFF (CFD only; the CAD has no supports). **2 prism layers gave 1,082,944 cells, over the Student limit**, so it "
+         "CPFF (the CAD has the same F and J sections since 2026-11-28). **2 prism layers gave 1,082,944 cells, over the Student limit**, so it "
          "ran with 1 layer as FINAL_bl1. The like-for-like reference is CP_bl1 (also 1 layer); row CP (2 layers) is shown "
          "too. FINAL_bl1 reproduces CPFF_bl1 byte for byte (same mesh, deterministic solver), so it is the same result, not "
          "a second sample. Noise: 2.2 % (CP vs CP_bl1, which also differ by the layer count) and 0.9 % (repeat CP_bl1r). "

@@ -68,6 +68,7 @@ These are in the mass budget (`params/car_params.txt`) or in the design, but no 
 - The envelopes take their mass from existing budget lines and add none, so `mass_car` does not change because of them.
 - The CG computed from the envelope geometry is reported next to the budget CG. Neither one was adjusted.
 - Clashes are reported here and not fixed. Nothing in the frame or the suspension was changed.
+- 2026-11-29: the clashes that only needed an envelope moved were fixed (envelopes only; see "Packaging fixes, 2026-11-29" below). The rows of the table below that changed say so.
 - The envelopes are **space reservations, not designed parts**: no mounts, no fasteners, no detail.
 
 **What was added.**
@@ -77,15 +78,15 @@ These are in the mass budget (`params/car_params.txt`) or in the design, but no 
 
 | Envelope (parts) | Shape and position (mm, car axes) | Mass (kg) and budget line | Size from |
 |---|---|---|---|
-| Driver legs `env_driver_legs` | box x 200..850, y ±190, z 150..430, minus the torso box | 21.0, `mass_driver` (30 %, the `x_driver` comment) | `matlab/cad/frame_layout.m` `envelopes()` (the box the frame tubes were checked against) |
-| Driver torso `env_driver_torso` | box x 790..1250, y ±230, z 120..649. Its back face is in the main-hoop plane. Built from hip (850, 180), seat back 40° from vertical, shoulder 560 mm up the seat back at (1210, 609). | 43.0, `mass_driver` (GUESS split of the 70 %) | same |
+| Driver legs `env_driver_legs` | box x 200..850, y ±190, z 150..430, minus the torso box; 2026-11-29: minus a gap y ±40 between the legs for x 200..700 | 21.0, `mass_driver` (30 %, the `x_driver` comment) | `matlab/cad/frame_layout.m` `envelopes()` (the box the frame tubes were checked against) |
+| Driver torso `env_driver_torso` | box x 790..1250, y ±230, z 120..649. Its back face is in the main-hoop plane. 2026-11-29: minus what lies behind the FS T4.3.4 seat-back line (parallel to hip–shoulder, 100 mm behind it). Built from hip (850, 180), seat back 40° from vertical, shoulder 560 mm up the seat back at (1210, 609). | 43.0, `mass_driver` (GUESS split of the 70 %) | same |
 | Driver head `env_driver_head` | helmet sphere r 150 at (1339, 0, 762), 200 mm beyond the shoulder along the seat back, minus the torso box | 6.0, `mass_driver` (GUESS: head with helmet) | same |
-| Seat `env_seat` | pan x 600..1250, y ±200, z 100..120; back x 1250..1265, z 100..600 | 1.0, `m_cockpit` (comment: seat 1.0) | under and behind the driver envelope (assumption) |
+| Seat `env_seat` | 2026-11-29: pan x 600..930, y ±200, z 103..120; 15 mm shell along the seat-back line from z 103 to 501 (was: pan x 600..1250, z 100..120; back x 1250..1265, z 100..600) | 1.0, `m_cockpit` (comment: seat 1.0) | under and behind the driver envelope (assumption) |
 | Steering rack `env_steering_rack` | cylinder r 20 along Y, y ±200, at x −70, z 181.5 | 1.4, `m_cockpit` (GUESS split of "wheel, column and rack 3.0") | on the tie-rod inner points (±245; 45 mm left for the rack bar) |
-| Steering column `env_steering_column` | cylinder r 15 from the pinion (−70, 0, 202), starting 25 mm up the column, to the wheel | 0.6, `m_cockpit` (GUESS split) | assumption |
-| Steering wheel `env_steering_wheel` | disc d 260 × 30 at (600, 0, 480), square to the column (22.6° up) | 1.0, `m_cockpit` (GUESS split) | 50 mm behind the front hoop; its top (z 600) is below the front-hoop top (z 680) |
+| Steering column `env_steering_column` | 2026-11-29: three cylinders r 15 with two U-joints (r 20): pinion (−70, 0, 202) → (−60, 0, 380) → (220, 0, 395) → wheel hub (was one straight cylinder from the pinion to the wheel) | 0.6, `m_cockpit` (GUESS split) | assumption |
+| Steering wheel `env_steering_wheel` | 2026-11-29: disc d 260 × 30 cut flat to 200 high at (600, 0, 555), square to the upper column (22.8° up); was a full disc at (600, 0, 480) | 1.0, `m_cockpit` (GUESS split) | 50 mm behind the front hoop; its top (z 653) is 27 mm below the front-hoop top (z 680) and its bottom 27 mm above the legs box |
 | Rockers `env_rocker_FR/FL/RR/RL` | disc r 40 × 20, axis X, centred on the rocker mount node (FBT_R/L at (0, ±280, 430); RRK_R/L at (1550, ±290, 470)) | 0.3 each, `m_susp_links_*` (comment: rocker 0.3) | frame nodes. The layout's pushrod inner point is 28 mm (front) or 22 mm (rear) from the node. |
-| Spring/dampers `env_damper_*` | cylinder d 50, 200 long, along Y, from 40 mm inboard of the node towards the centreline; 48 mm above the node (10 mm clear of the mount cross tube) | 0.6 each, `m_susp_links_*` (comment: damper 0.6) | assumption: no damper hardpoints exist; the inner anchor is not designed |
+| Spring/dampers `env_damper_*` | cylinder d 50, 200 long, along Y, from 40 mm inboard of the node towards the centreline; 48 mm above the node (10 mm clear of the mount cross tube). 2026-11-29, front only: along X on top of the front box, x 35..235, y ±215, z 380 | 0.6 each, `m_susp_links_*` (comment: damper 0.6) | assumption: no damper hardpoints exist; the inner anchor is not designed |
 | Brakes `env_brake_*` | disc d 190 (bore 100) × 6 in the wheel's centre plane plus a caliper box 45 × 40 × 80 behind the wheel centre, fused | 1.8 each, `m_corners_*` (comment: brake 1.8) | inside the 10 in rim (assumption) |
 | Motor `env_motor` | cylinder d 230 × 110, axis Y, at (1340, 0, 270) | 12.3, `m_motor` | `motor_*` parameters, as `frame_layout.m` |
 | Diff `env_diff` | cylinder r 80, y ±150, on the rear axle (1550, 222) | 6.0, `m_chain_drive` (comment: diff 6.0) | `frame_layout.m` |
@@ -93,7 +94,7 @@ These are in the mass budget (`params/car_params.txt`) or in the design, but no 
 | Halfshafts `env_halfshaft_R/L` | cylinder r 15 along Y at the axle, from the diff (or chain) to y ±470 | 1.0 each, `m_chain_drive` (comment: halfshafts 2.0) | assumption |
 | Battery packs `env_battery_R/L` | box x 690..1220, y ±(335..500), z 105..295 | 22.5 each, `m_battery` | `battery_*` parameters, as `frame_layout.m` and the sidepod clearance box |
 | Inverter and HV `env_inverter` | box 170 × 280 × 120 centred at the budget position (1380, 0, 500) | 10.0, `m_inverter_hv` | assumption (170 long so that it clears the RT1 cross tube by 12 mm) |
-| LV electronics / ECU `env_lv_electronics` | box 120 × 300 × 60 centred at the budget position (500, 0, 450) | 3.0, `m_lv_electronics` | assumption |
+| LV electronics / ECU `env_lv_electronics` | box 120 × 300 × 60 centred at the budget position, 2026-11-29: (1140, 0, 170), behind the seat back (was (500, 0, 450)) | 3.0, `m_lv_electronics` | assumption |
 
 Per budget line: envelopes 70 of 70 kg driver, 4.0 of 9.5 kg cockpit (harness, pedal box, firewall and headrest are not modelled), 1.8 of 4.2 kg per axle of links (the wishbones, pushrods and tie rods are the SolidWorks members), 3.6 of 22.2 kg per axle of corners, and the whole of the motor, chain drive, battery, inverter and LV electronics lines. Still not in the CAD: brackets and welds, cooling, brake hydraulics, fasteners, harness, pedal box, firewall and headrest.
 
@@ -108,7 +109,7 @@ Rules (`cad/generate/check_clearances.py`, results in `cad/generate/packaging_re
 - suspension member ≥ 5 mm, static;
 - no overlap with a body part, a rim or another envelope.
 
-These clashes are findings. They do not fail the BuildBodies step. Fixes are suggestions only; none was made.
+These clashes are findings. They do not fail the BuildBodies step. The two tables below are the state of 2026-11-28, before the fixes; what was fixed on 2026-11-29 is in the next subsection.
 
 | # | Clash | Size | Suggested fix (not done) |
 |---|---|---|---|
@@ -138,7 +139,60 @@ Found by SuspensionCheck, which moves the wheels ±30 mm. The envelopes do not m
 
 In SolidWorks, the BuildAssembly interference check finds 19 pairs, matching #2 to #12, #13, #15 and #17 to #22. It does not see #1, which is a gap and not an overlap, or #14 and #16, because the pushrods are added later; SuspensionCheck finds those two at 1421 mm³ each, against the hollow tube. The volumes differ from the Python check because SolidWorks uses the trimmed weldment and hollow links, and Python uses solid cylinders with joint cubes.
 
-**No clashes:**
+### Packaging fixes, 2026-11-29: before and after
+
+Only envelope bodies were moved, rotated or resized (`cad/generate/envelopes.py`). The frame tubes, suspension hardpoints, wheel positions, bodywork, wings and supports were not changed. Every envelope keeps its budget mass; where a budget line's position moved, `params/car_params.txt` has the new position with the old value and the reason in its comment.
+
+**What moved:**
+- **Steering column:** now three pieces with two U-joints (r 20), through the gap in the front frame:
+  - pinion (−70, 0, 202) up to U1 at (−60, 0, 380), in front of the `FS1_U-FS2_U` diagonal (which crosses the centreline at x 5, z 275) and 50 mm below `FBT_cross`;
+  - U1 to U2 at (220, 0, 395), under `FBT_cross` (19.0 mm, the closest tube) and 8 mm under the nose skin's dip (inner surface z 414 at x 160);
+  - U2 to the wheel hub, between the legs.
+- **Steering wheel:** 260 wide × 200 high (an FS-style wheel, flat top and bottom; was a 260 mm disc). Its centre is (600, 0, 555), halfway between the legs-box top (430) and the front-hoop top (680), square to the upper column (22.8° up). It is 27 mm clear of both.
+- **Driver legs:** the `frame_layout.m` box with an 80 mm gap between the legs (y ±40) for x 200..700, where the column passes. The legs still lie inside the box the frame was checked against.
+- **Driver torso:** the `frame_layout.m` box with its lower rear corner cut off behind the seat-back line. FS Rules 2026 T4.3.4 puts the template's 200 mm circles on the seat back, and T5.1.3 measures the seat-back angle along the line joining them. So the seat back runs parallel to the hip–shoulder line, 100 mm (one circle radius) behind it: through (926.6, 115.7) at 40°, reaching the main-hoop plane at z 501. The torso is still inside the old box, so the frame check still holds. Its centroid moved from (1020, 385) to (979, 430).
+- **Seat:** a 17 mm pan (z 103..120, was 100..120) from x 600 to the seat-back line (x 930), and a 15 mm shell along the seat-back line up to the main-hoop plane. It was a pan to x 1250 with a vertical back in the main-hoop plane.
+- **Front dampers:** along X on top of the front box (x 35..235, y ±215, z 380), 9.7 mm under the nose skin, beside the legs, 17.2 mm from the nearest tube (`FS2_U-FH_T`). They were along Y above `FBT_cross` at z 478, through the nose.
+- **LV electronics box:** moved from (500, 0, 450), in the legs and the column path, to (1140, 0, 170). It now sits behind the seat back, low, 48 mm from the seat and 42 mm from the motor.
+- **Motor, diff, chain, halfshafts, batteries, inverter, brakes, rockers:** not moved. The motor stays at `motor_x` 1340: with the torso and seat on the seat-back line it is 102 mm from the torso and 88 mm from the seat.
+
+**The 30 clashes** (numbers as in the tables above; "after" numbers from the new `packaging_report.txt`):
+
+| # | Clash | Result | What moved, or why not |
+|---|---|---|---|
+| 1 | Seat pan vs floor tubes | **fixed** (gap 7.3 → 10.3 mm) | Pan 3 mm thinner (z 103..120). |
+| 2 | Steering column vs `FS2_U_cross` | **fixed** | Column re-routed through the frame gap with two U-joints (see above). |
+| 3 | Steering rack vs `FS1_L-FS2_L_diag` | **needs a frame (or hardpoint) change**; now #1 | The rack bar lies on the tie-rod inner points (hardpoints, z 181.5). The diagonal passes 31 mm below its axis at y 112, so even a bare 20 mm bar would be 8.4 mm from the tube (rule 10). Move the diagonal, or raise the tie-rod inner points. |
+| 4, 7 | Front rockers vs their mount node | **needs a hardpoint change**; now #2, #4 | The pushrod end is 28 mm from the node `FBT`, so any rocker that holds it reaches into the node's tubes. The fix is a rocker bracket beside the node, with `pushrod_in` moved. |
+| 5, 8 | Front rockers vs the nose | **needs a hardpoint change** (with #4, #7) or a nose blister; now #3, #5 | The node is under the nose skin; the rocker cannot leave it without moving the pushrod end. |
+| 6, 9 | Front dampers vs the nose | **fixed** | Dampers laid along X on top of the front box (see above). |
+| 10, 11 | Rear rockers vs their mount node | **needs a hardpoint change**; now #6, #7 | As #4: the pushrod end is 22 mm from `RRK`. |
+| 12 | Chain vs `RS1_U_cross`, `RS1_L_cross` | **needs a frame change**; now #8 | The RS1 cross tubes are 60 and 65 mm ahead of the axle, with 145 mm between their surfaces (125 mm with the 10 mm rule). With `gear_ratio` 3.5 the diff sprocket needs a radius of about 85 mm (428 chain, 12/42 teeth) or more, and a sprocket on the axle must stay under r 81 to clear both tubes. The two chain runs would also be about 147 mm apart at RS1. Moving the motor does not help. The fix is a bolted RS1 cross tube, or moving the cross tubes. |
+| 13, 15 | Halfshafts vs `RS1_L-RS2_U` diagonals | **needs a frame change**; now #9, #11 | The axle line is fixed, and the diagonal passes 34 mm below the shaft centre. Even a 25 mm shaft would leave 8.8 mm (rule 10). |
+| 14, 16 | Halfshafts vs rear pushrods | **needs a hardpoint change**; now #10, #12 | The pushrod lies in the axle's x plane. |
+| 17 | Driver legs vs steering wheel | **fixed** | Wheel raised and made 200 mm high (see above). |
+| 18 | Driver legs vs steering column | **fixed** | 80 mm gap between the legs. The column runs between the legs, then above them. |
+| 19 | Driver legs vs LV box | **fixed** | LV box moved behind the seat. |
+| 20 | Driver torso vs motor | **fixed** | Torso cut behind the FS seat-back line; motor not moved. |
+| 21 | Seat back vs motor | **fixed** | Seat back on the seat-back line. |
+| 22 | Steering column vs LV box | **fixed** | LV box moved. |
+| 23–26 | Brakes vs their own rims at ±30 mm travel | **artefact, left** | A smaller envelope cannot remove it. To stay 5 mm inside the rim over ±30 mm, the disc would need r ≤ about 68 mm, too small for a disc in a 10 in rim. The fix is to lock each `env_brake_*` to its hub in SuspensionAssembly, as the rims are. |
+| 27–30 | Rockers vs pushrods at +30 mm bump | **artefact, left** | A smaller rocker disc could hide the overlap numerically, but it would only hide the sweep: the rocker needs its own geometry (pivot, arms) and has to turn with the pushrod. Not done. |
+
+**Count:** 30 before (22 static + 8 over travel), **20 after (12 static + 8 over travel)**. Fixed: 10 (#1, #2, #6, #9, #17–#22). Needs a frame or hardpoint change: 12 (#3, #4, #5, #7, #8, #10–#16). Artefacts: 8 (#23–#30).
+
+**SolidWorks after the fixes** (full rebuild, every step PASS):
+- BuildAssembly's interference check: 10 pairs instead of 19. They are the four rockers against the chassis, the front rockers against the nose, the chain, the rack and the two halfshafts, all on the "needs a frame or hardpoint change" list.
+- SuspensionCheck (±30 mm): the same list as before. That is the halfshaft/pushrod pairs (1421 mm³ each, static), the eight brake and rocker artefacts, and the pre-existing 7–13 mm³ touch of the rear lower wishbones and pushrods.
+- In the first rebuild the front dampers at z 390 touched the nose's dip (< 1 mm³, which SolidWorks counts as touching only). They were lowered to z 380 and rebuilt; they now clear the nose by 9.7 mm.
+
+**CG after the fixes:**
+- Budget with driver: 894.9 / 319.9 → 895.9 / 323.7 mm (42.26 → 42.20 % front).
+- Budget without driver: 896.4 / 299.1 → 904.7 / 295.6 mm.
+- CAD CG: 896.4 / 323.4 with driver, 905.1 / 295.3 without, so the two agree within 0.4 mm.
+- The driver moved from (890, 389) to (867, 417), because the torso box lost its lower rear corner. The LV box moved from (500, 450) to (1140, 170). The front links moved from (0, 330) to (33, 298), and the cockpit from (583, 327) to (569, 342).
+
+**No clashes** (2026-11-28; still true after the fixes):
 - battery packs (with the frame, sidepods and each other);
 - motor and inverter with the frame;
 - brakes with their rims (5 mm rule), the uprights and the hubs;

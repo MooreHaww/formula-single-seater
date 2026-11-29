@@ -307,8 +307,18 @@ end
 
 function T = mass_budget_items(p)
 % the item list of the mass budget without printing
-T = evalc_quiet(@() mass_budget(struct('plot', false, 'write', false))); %#ok<NASGU> p: the budget reads the params file itself
+% The budget reads the params file itself, so each item's mass and position are
+% then taken from p (2026-11-29: before this, a p other than the file, as in
+% final_car_comparison's old car, got the file's positions on the frame).
+T = evalc_quiet(@() mass_budget(struct('plot', false, 'write', false)));
 T = T.items;
+for k = 1:height(T)
+    it = char(T.item(k));
+    if strcmp(it, 'driver'), mf = 'mass_driver'; else, mf = ['m_' it]; end
+    if isfield(p, mf), T.mass_kg(k) = p.(mf); end
+    if isfield(p, ['x_' it]), T.x_mm(k) = p.(['x_' it]); end
+    if isfield(p, ['z_' it]), T.z_mm(k) = p.(['z_' it]); end
+end
 end
 
 function out = evalc_quiet(f)

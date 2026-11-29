@@ -3,6 +3,110 @@
 One entry per session. Newest at the bottom. Each entry: date, ring, what was done, what was checked, next step.
 
 
+## Summary, 2026-11-29 (supports wording session): "the CAD has no supports" removed from every picture and film
+
+**Status: finished, no commits.** cad/* not touched; no Fluent, no new solves (cached VTK data and saved CSVs only).
+
+How I read the brief:
+- False text = any caption, footer or note saying the CAD has no supports, or that the final car's F / J supports are CFD-only.
+- It stays true, and is still said, for CPF (F alone), CPG, E, G, H and K.
+- Every film whose footer carried it was re-rendered, so all five already-uploaded films affected got markers.
+
+- **Baked in, found by looking at every footer:**
+  - `chart_lap_balance.png`;
+  - `supports_rear.mp4`, `supports_front.mp4` (+ GIF) and `supports_compare.gif` (LFS);
+  - `wake_CP_bl1_CPFF.mp4` (+ GIF);
+  - `FINAL_streamlines/surface_cp/symmetry/vortices/wake_slices.png`;
+  - `smoke_FINAL.mp4` (+ GIF), `smoke_C_FINAL.mp4` and `smoke_C_FINAL.gif` (LFS).
+  The FINAL pictures and the two smoke films carried it through `visualise.py`'s BODY_NOTE ("FINAL ... CFD only").
+- **Clean, not re-rendered:** `chart_support_drag.png`, `chart_totals.png`, `supports_summary.png` (already correct), `support_flow*.png`, `supports_3d.png`, `supports_sections.png`, both support stills (re-written byte-identical), and the orbit film.
+- **Wording, at the source:**
+  - F and J: "in the CAD since 2026-11-28 (the final car's support)";
+  - E and H: "CFD only";
+  - wake: "CPFF is the final car's geometry: the CAD has the same J and F supports since 2026-11-28";
+  - BODY_NOTE: "in the CAD too since 2026-11-28".
+- **New LFS objects:** `supports_compare.gif` 9,027,996 B (was 8,993,363) and `smoke_C_FINAL.gif` 3,672,168 B (was 3,659,218), about 12.7 MB together.
+- **README:** no prose had the statement. Five uploaded links were replaced by markers, so there are **9 marker lines** (340, 354, 361, 369, 377, 385, 393, 401, 409) and no uploaded link is left.
+- **Docs and notes fixed:**
+  - `wing_supports_results.md` and `wing_supports_plan.md`;
+  - `params/aero_variants.csv` notes (CPF, CPFF, CPG, FINAL);
+  - `read_aero_variants.m` comments; `support_sensitivity.m` header (md re-written);
+  - `cfd/README.md` (FINAL row line).
+- **Private notes:** `video_upload_steps.md` lists 9 videos; the final-car (22.6 MB) and wing-supports (5.2 MB) zips are rebuilt.
+- **Tests:** Python self-tests of the 3 touched scripts PASS; MATLAB `run_all('test')` 30 / 30.
+
+## Summary, 2026-11-29 (CG re-run session): everything re-run at the packaging-fix CG, README numbers and videos prepared
+
+**Status: finished, no commits.** cad/* not touched.
+
+How I read the brief:
+- The car is FINAL (run FINAL_bl1) at the current `params/car_params.txt`: 302.56 kg (unchanged), CG with driver 895.9 / 323.7 mm, 42.20 % front. It was 894.9 / 319.9 mm, 42.26 %.
+- "old" stays CP at the pre-reconciliation CG (308.9 mm). The CG effect is now split in two: 11-28 (the reconciliation) and 11-29 (this packaging fix). The 11-29 step is a new car in the comparison, CP at the 11-28 CG.
+- "Change numbers only" in the README. I also corrected statements that were no longer true: torsion "identical", Future work "20 clashes need frame changes", and the old FoS column after a bug fix.
+
+- **CAD session's fix to `final_car_comparison.m` checked: correct.** The 4 positions it added are set back to their pre-reconciliation values (LV 500 / 450, front links 0 / 330). The old file gives 41.84 % and 308.9 mm (self-test).
+- **Bug found and fixed in `frame_fe`:**
+  - The lumped masses came from the params file on disk and ignored `opts.p`. So in the comparison, the old and 11-28 cars carried today's mass positions on the frame.
+  - Fixed: masses and positions now come from `p`.
+  - Effect: the old column's FoS moved (bump 2.652 → 2.638, cornering 4.151 → 4.122, braking 4.949 → 4.932). With the fix, the 11-28 car reproduces the committed torsion to the last digit (1476.269023).
+- **Results, FINAL at 11-28 CG → new CG** (`media/final_car_comparison.md`):
+  - autocross 60.754 / 61.462 → 60.749 / 61.485 s;
+  - fast circuit 83.139 / 83.156 s (unchanged);
+  - skidpad 4.880 / 4.986 → 4.880 / 4.989 s;
+  - 0–100 3.460 → 3.457 s; Simulink 4.3456 s = MATLAB;
+  - 45 m: 117.4 → 117.5 km/h, balance +0.63 → +0.46 % (still front-limited);
+  - lowest FoS 2.672 → 2.667 (bump);
+  - wheel rates 21.36 / 36.87 → 21.32 / 36.92 N/mm; roll split 38.68 → 38.60 %;
+  - following penalty +2.14 / +1.15 s (unchanged).
+- **The 11-29 CG step alone:** at most +0.024 s per lap (autocross four-wheel), −0.16 points of 45 m balance, −0.005 of lowest FoS. All aero claims are as before, and the aero effects moved by at most 0.007 s.
+- **Torsion:** 1476.27 Nm/deg. It varies by under 0.001 Nm/deg across the five CGs (inertia-relief reference point), so "identical" in the README became "changes by less than 0.001".
+- **README:**
+  - 38 lines changed (`docs/readme_stale_list.md`, top section);
+  - one limits bullet added (not checked after the packaging fix);
+  - the packaging section and Future work now say 12 static clashes need frame or hardpoint changes and 8 are artefacts.
+- **Videos:**
+  - lap films remade: 61.48 s (1.06 MB) and 83.16 s (0.99 MB), clocks = README;
+  - three old user-attachments links replaced by markers;
+  - 4 markers now (lines 340, 361, 401, 409), listed in `video_upload_steps.md`.
+- **Private notes:** release notes, CV lines and LinkedIn post updated; the final-car zip rebuilt (22.6 MB).
+- **Tests:** MATLAB 30 / 30, Python 11 / 11.
+
+## Summary, 2026-11-29 (CAD session 4): packaging clashes fixed by moving envelopes, build-up film re-recorded
+
+**Status: finished, no commits.** cfd/* not touched. Only envelope bodies were moved; the frame, hardpoints, wheels, bodywork, wings and supports were not changed.
+
+How I read the brief: fix every clash that an envelope move, rotation or resize can fix, the way a real car would be packaged. Report the rest as needing a frame or hardpoint change, with the reason.
+
+- **Packaging clashes:** 30 before (22 static + 8 over travel), **20 after (12 static + 8)**.
+  - Fixed (10): seat pan to floor tubes; column through `FS2_U_cross`; front dampers in the nose; legs against wheel, column and LV box; column against LV box; motor in the torso and the seat.
+  - Need a frame or hardpoint change (12): steering rack, the four rockers (node and nose), chain, halfshafts against the diagonals and against the rear pushrods.
+  - Artefacts over travel, left (8): brakes, rockers.
+- **What moved:**
+  - steering column (three pieces, two U-joints) and wheel (FS-style 260 × 200, raised to z 555);
+  - driver torso, cut behind the FS T4.3.4 seat-back line, and the seat following that line;
+  - a gap between the driver's legs for the column;
+  - front dampers laid along X;
+  - LV box behind the seat.
+  - The motor did not move.
+- **SolidWorks:** BuildAssembly interference 19 → 10 pairs. SuspensionCheck finds the same 8 over-travel artefacts and the halfshaft/pushrod pair as before.
+- **Budget CG (with driver):** 894.9 / 319.9 → 895.9 / 323.7 mm (42.26 → 42.20 % front). **Without driver:** 896.4 / 299.1 → 904.7 / 295.6 mm. CAD CG within 0.4 mm.
+- **Not re-run at the new CG:** the lap sim, the load cases and the README results.
+
+## Summary, 2026-11-29 (CFD vis session): orbiting-camera smoke film of the final car
+
+**Status: film made, README section added after a stop, no commits.** At the start the tree was clean and equal to origin/main, but the README on GitHub had changed: commit 1f272897 (made on github.com, 2026-11-29 09:25) replaced the eight upload markers with video links. The brief said to stop rather than edit the README in that case; after the report you said to add it, so the README now has the subsection `### Aerodynamics: smoke around the final car` with its caption and one marker line (line 351; the only marker in the README).
+
+- **Film:** `media/cfd/vis/smoke_FINAL_orbit.mp4` (git-ignored), 7.89 MB, 20.0 s, 24 fps, 1280 x 890. Run FINAL_bl1 from the saved VTK cache; no solve, no Fluent licence.
+- **Camera:** one full turn (360 degrees) at constant speed, starting in the front-left three-quarter view (azimuth -140 degrees), 6.6 m from the middle of the car, 1.35 m above it (about 12 degrees), view angle 32 degrees, car centred.
+- **Half car:** the car surface and every smoke line are mirrored about Y = 0; the title says "half-car CFD, mirrored".
+- **Smoke:** the same 100 seeds, release rate, streak length, speed colour scale (0 to 1.4 of the free stream) and flow slow-down as `smoke_FINAL.mp4`; the film starts 0.7 s into the flow so the smoke already reaches past the car.
+- **Text:** title 36 px, colour bar 26 px, caption 26 px on a 1280 px frame (about 25 / 18 / 18 px at 900 px), one caption line: steady RANS, time-averaged streamlines, not real turbulence.
+- **Tracked:** `media/cfd/vis/FINAL_orbit_still.png` (frame 40, azimuth -110 degrees).
+- **Code:** `smoke_orbit` and `orbit_camera` in `cfd/vis_smoke.py`; `visualise.py smoke FINAL_orbit`; optional text sizes in `colorbar_strip` / `frame_with_text` and an MP4-only switch in `Movie` (`cfd/vis_common.py`, defaults unchanged).
+- **Private notes:** `video_upload_steps.md` has the ninth film and its proposed place (0 marker lines left in the README); the final-car release zip was rebuilt with it (6 films, 22.6 MB); its row in `release_notes_v1.1.0.md` updated.
+- **Tests:** `visualise.py --selftest` PASS (orbit camera checked by hand).
+- **Not done:** smoke_C_FINAL.gif with a larger footer (optional; skipped).
+
 ## Summary, 2026-11-28 (repo session): v1.1.0 prepared: old_models/, README rewritten around FINAL, release drafts
 
 **Status: finished, no commits, no tag.** The `git mv` renames are staged (index only); everything else is unstaged.
@@ -2059,3 +2163,294 @@ No v1.0.0 zips were found on disk to copy the naming from.
 - `cad/chassis/old/*.SLDPRT`: about 6 MB each in LFS. They are tracked even though `**/old/` is ignored (they were added before the rule). Left as they are.
 
 **Next step.** The user commits and pushes, uploads the 8 videos in the web editor (`video_upload_steps.md`), commits there, runs `git pull`, then tags v1.1.0 and attaches the zips.
+
+## 2026-11-29, CFD vis session: orbiting-camera smoke film of the final car (detail)
+
+**Brief.** One new smoke film of FINAL (run FINAL_bl1) with the camera orbiting the car; mirrored half car; same seeds and colour scale as `smoke_FINAL.mp4`; 15 to 25 s; MP4 under 10 MB; readable captions; a tracked still; a README Showcase subsection with an upload marker; the private upload notes and the final-car release zip updated. No commits; stop and report if the README on the remote had changed.
+
+**Git state at the start.** `git status`: clean. `git fetch`: nothing new; HEAD = origin/main = 1f272897. That commit, "Update README with video links for car simulations", was made on github.com (committer GitHub) on 2026-11-29 09:25 and replaced the eight `UPLOAD VIDEO HERE` markers with user-attachments links. This is the case the brief named, so the README was not edited. Everything that does not touch the README was done.
+
+**Existing orbit mode.** `cfd/vis_render.py` has `anim_orbit` (the streamline orbit films, now in `old_models/media/cfd/vis/A_orbit.mp4` and so on): a level orbit about a fixed focus at constant angular speed. The smoke film (`vis_smoke.smoke_film`) swings only 85 degrees. The new film puts the smoke pipeline under an orbit camera in the style of `anim_orbit`.
+
+**What the film is.**
+- `vis_smoke.smoke_orbit(data)`: 480 frames (20 s at 24 fps). Frame k has azimuth -140 + 360 k / 480 degrees about the focus (0.85, 0, 0.45) m, 6.6 m out horizontally and 1.35 m up, view angle 32 degrees. The car stays centred because the focus is fixed and the radius and height do not change.
+- Smoke: `smoke_lines` and `particles` unchanged, so the seeds (100 per half, all in the fluid), the 0.02 s release interval, the 9 ms streaks and the colour scale are those of `smoke_FINAL.mp4`. Flow time runs from 0.70 s at the same slow-down (about 11 times), so the smoke has already reached past the car when the film starts.
+- Half car: `mirrored()` for the car surface and `mirror_lines()` for the smoke (each mirror line has its seed's release phase).
+- Ground: an 80 x 80 m plane, so its edge does not cross the picture during the turn.
+- Size: H.264 CRF 30, 7.89 MB (the turn makes every pixel move, so it is larger than the fixed-swing smoke_FINAL, 5.93 MB).
+- No GIF: `Movie(..., gif=False)`; the MP4 is git-ignored by `media/cfd/vis/*.mp4`.
+- Still: the frame at azimuth -110 degrees (front-left, a little more side-on), saved during the run.
+
+**Checks.** Eight preview frames looked at before the run (every 45 degrees), and after it a still and three frames from the film (behind, side, front). The car is centred in all of them and the mirrored smoke is symmetric. Film metadata: 24 fps, 20.0 s, 480 frames, 1280 x 890. `visualise.py --selftest`: PASS, with new hand checks of the orbit camera (start -140 degrees; frame 240 at +40 degrees; camera X -4.206 m at frame 0 and 5.906 m at frame 240; distance 6.6 m; height 1.35 m).
+
+**Private notes** (`..\formula-single-seater_private_notes\`).
+- `video_upload_steps.md`: a 2026-11-29 section with the recount (0 markers left), the ninth film's path, size and proposed caption, and its proposed place (between README lines 345 and 347). There is no line number for its marker yet, because the README was not edited.
+- `release_v1.1.0\formula-single-seater_v1.1.0_films_final_car.zip`: rebuilt with the orbit film and an updated README.txt, 6 films, 22.6 MB (stored, testzip clean); `release_notes_v1.1.0.md` row updated.
+
+**Not done or not checked:**
+- smoke_C_FINAL.gif with a larger footer: optional, skipped. It is the GIF at the top of the README and an LFS file, so remaking it would add a new LFS object of about 3.6 MB;
+- the film watched end to end at full speed: only 11 frames were looked at;
+- playback on GitHub (it is not uploaded).
+
+**README, after the stop.** On your go-ahead the subsection was added right after "smoke tunnel of the final car": heading, one caption line, and the marker `**>>> UPLOAD VIDEO HERE: smoke_FINAL_orbit.mp4 <<<**` on line 351 (7 lines added, nothing else changed; origin/main checked again first, still 1f272897). `video_upload_steps.md` has the line number.
+
+**Next step.** Commit and push, then upload the film in the github.com editor and `git pull`.
+
+
+## 2026-11-29, CAD session 4: packaging clashes fixed by moving envelopes, film re-recorded (detail)
+
+Only envelope bodies were moved, rotated or resized (`cad/generate/envelopes.py`). The frame tubes, suspension hardpoints, wheel positions, bodywork, wings and supports were not changed. Every envelope keeps its budget mass; where a budget line's position moved, `params/car_params.txt` has the new position with the old value and the reason in its comment.
+
+**What moved:**
+- **Steering column:** now three pieces with two U-joints (r 20), through the gap in the front frame:
+  - pinion (−70, 0, 202) up to U1 at (−60, 0, 380), in front of the `FS1_U-FS2_U` diagonal (which crosses the centreline at x 5, z 275) and 50 mm below `FBT_cross`;
+  - U1 to U2 at (220, 0, 395), under `FBT_cross` (19.0 mm, the closest tube) and 8 mm under the nose skin's dip (inner surface z 414 at x 160);
+  - U2 to the wheel hub, between the legs.
+- **Steering wheel:** 260 wide × 200 high (an FS-style wheel, flat top and bottom; was a 260 mm disc). Its centre is (600, 0, 555), halfway between the legs-box top (430) and the front-hoop top (680), square to the upper column (22.8° up). It is 27 mm clear of both.
+- **Driver legs:** the `frame_layout.m` box with an 80 mm gap between the legs (y ±40) for x 200..700, where the column passes. The legs still lie inside the box the frame was checked against.
+- **Driver torso:** the `frame_layout.m` box with its lower rear corner cut off behind the seat-back line. FS Rules 2026 T4.3.4 puts the template's 200 mm circles on the seat back, and T5.1.3 measures the seat-back angle along the line joining them. So the seat back runs parallel to the hip–shoulder line, 100 mm (one circle radius) behind it: through (926.6, 115.7) at 40°, reaching the main-hoop plane at z 501. The torso is still inside the old box, so the frame check still holds. Its centroid moved from (1020, 385) to (979, 430).
+- **Seat:** a 17 mm pan (z 103..120, was 100..120) from x 600 to the seat-back line (x 930), and a 15 mm shell along the seat-back line up to the main-hoop plane. It was a pan to x 1250 with a vertical back in the main-hoop plane.
+- **Front dampers:** along X on top of the front box (x 35..235, y ±215, z 380), 9.7 mm under the nose skin, beside the legs, 17.2 mm from the nearest tube (`FS2_U-FH_T`). They were along Y above `FBT_cross` at z 478, through the nose.
+- **LV electronics box:** moved from (500, 0, 450), in the legs and the column path, to (1140, 0, 170). It now sits behind the seat back, low, 48 mm from the seat and 42 mm from the motor.
+- **Motor, diff, chain, halfshafts, batteries, inverter, brakes, rockers:** not moved. The motor stays at `motor_x` 1340: with the torso and seat on the seat-back line it is 102 mm from the torso and 88 mm from the seat.
+
+**The 30 clashes** (numbers as in the tables above; "after" numbers from the new `packaging_report.txt`):
+
+| # | Clash | Result | What moved, or why not |
+|---|---|---|---|
+| 1 | Seat pan vs floor tubes | **fixed** (gap 7.3 → 10.3 mm) | Pan 3 mm thinner (z 103..120). |
+| 2 | Steering column vs `FS2_U_cross` | **fixed** | Column re-routed through the frame gap with two U-joints (see above). |
+| 3 | Steering rack vs `FS1_L-FS2_L_diag` | **needs a frame (or hardpoint) change**; now #1 | The rack bar lies on the tie-rod inner points (hardpoints, z 181.5). The diagonal passes 31 mm below its axis at y 112, so even a bare 20 mm bar would be 8.4 mm from the tube (rule 10). Move the diagonal, or raise the tie-rod inner points. |
+| 4, 7 | Front rockers vs their mount node | **needs a hardpoint change**; now #2, #4 | The pushrod end is 28 mm from the node `FBT`, so any rocker that holds it reaches into the node's tubes. The fix is a rocker bracket beside the node, with `pushrod_in` moved. |
+| 5, 8 | Front rockers vs the nose | **needs a hardpoint change** (with #4, #7) or a nose blister; now #3, #5 | The node is under the nose skin; the rocker cannot leave it without moving the pushrod end. |
+| 6, 9 | Front dampers vs the nose | **fixed** | Dampers laid along X on top of the front box (see above). |
+| 10, 11 | Rear rockers vs their mount node | **needs a hardpoint change**; now #6, #7 | As #4: the pushrod end is 22 mm from `RRK`. |
+| 12 | Chain vs `RS1_U_cross`, `RS1_L_cross` | **needs a frame change**; now #8 | The RS1 cross tubes are 60 and 65 mm ahead of the axle, with 145 mm between their surfaces (125 mm with the 10 mm rule). With `gear_ratio` 3.5 the diff sprocket needs a radius of about 85 mm (428 chain, 12/42 teeth) or more, and a sprocket on the axle must stay under r 81 to clear both tubes. The two chain runs would also be about 147 mm apart at RS1. Moving the motor does not help. The fix is a bolted RS1 cross tube, or moving the cross tubes. |
+| 13, 15 | Halfshafts vs `RS1_L-RS2_U` diagonals | **needs a frame change**; now #9, #11 | The axle line is fixed, and the diagonal passes 34 mm below the shaft centre. Even a 25 mm shaft would leave 8.8 mm (rule 10). |
+| 14, 16 | Halfshafts vs rear pushrods | **needs a hardpoint change**; now #10, #12 | The pushrod lies in the axle's x plane. |
+| 17 | Driver legs vs steering wheel | **fixed** | Wheel raised and made 200 mm high (see above). |
+| 18 | Driver legs vs steering column | **fixed** | 80 mm gap between the legs. The column runs between the legs, then above them. |
+| 19 | Driver legs vs LV box | **fixed** | LV box moved behind the seat. |
+| 20 | Driver torso vs motor | **fixed** | Torso cut behind the FS seat-back line; motor not moved. |
+| 21 | Seat back vs motor | **fixed** | Seat back on the seat-back line. |
+| 22 | Steering column vs LV box | **fixed** | LV box moved. |
+| 23–26 | Brakes vs their own rims at ±30 mm travel | **artefact, left** | A smaller envelope cannot remove it. To stay 5 mm inside the rim over ±30 mm, the disc would need r ≤ about 68 mm, too small for a disc in a 10 in rim. The fix is to lock each `env_brake_*` to its hub in SuspensionAssembly, as the rims are. |
+| 27–30 | Rockers vs pushrods at +30 mm bump | **artefact, left** | A smaller rocker disc could hide the overlap numerically, but it would only hide the sweep: the rocker needs its own geometry (pivot, arms) and has to turn with the pushrod. Not done. |
+
+**Count:** 30 before (22 static + 8 over travel), **20 after (12 static + 8 over travel)**. Fixed: 10 (#1, #2, #6, #9, #17–#22). Needs a frame or hardpoint change: 12 (#3, #4, #5, #7, #8, #10–#16). Artefacts: 8 (#23–#30).
+
+**Clearance check before and after** (`cad/generate/packaging_report.txt`): 22 → 12 static clashes. The seat-to-floor-tube gap (10.3 mm) was measured directly: the report's "closest" line skips tubes whose bounding box is more than 10 mm away, so it names a tube 261 mm away instead.
+
+**Rebuild** (`python tools/sw_run.py rebuild`, twice; the second after lowering the front dampers from z 390 to z 380, because they touched the nose skin's dip at < 1 mm³): every step PASS.
+- BuildAssembly interference: 19 → 10 pairs (rockers ×4 and front rockers against the nose ×2, chain, rack, halfshafts ×2).
+- SuspensionCheck: unchanged. That is the halfshaft/pushrod pair at 1421 mm³, the eight brake and rocker artefacts over travel, and the old 7–13 mm³ touch of the rear lower wishbones and pushrods.
+- ChassisStatics and SuspensionMotion PASS. The standard views were re-exported by the rebuild.
+
+**Budget positions changed** (`params/car_params.txt`, old value and reason in each comment):
+- `x/z_lv_electronics`: 500 / 450 → 1140 / 170;
+- `x/z_susp_links_front`: 0 / 330 → 33 / 298;
+- `x/z_cockpit`: 583 / 327 → 569 / 342;
+- `x/z_driver`: 890 / 389 → 867 / 417.
+
+**Budget CG:**
+
+| | Before | After | CAD after |
+|---|---|---|---|
+| With driver | 894.9 / 319.9 mm, 42.26 % front | 895.9 / 323.7 mm, 42.20 % | 896.4 / 323.4 |
+| Without driver | 896.4 / 299.1 mm | 904.7 / 295.6 mm | 905.1 / 295.3 |
+
+The driver CG rose by 28 mm because the uniform-density torso lost its lower rear corner. The 43 kg is now spread over a smaller, higher volume. This is a modelling change, not a measured one; a segment model of the same pose gave z 425 (CAD session 3).
+
+**Build-up film:** re-recorded with `python tools/sw_run.py showcase-build`: 43 stills, 21.2 s. `car_buildup.mp4` is 0.57 MB and `.gif` 0.44 MB. I looked at the enlarged steering, seat, drive and driver stills. The column rises through the gap in the front box and the wheel sits behind the front hoop, with no tube through either. The motor is behind the inclined seat back, not inside the seat.
+
+**Other changes:**
+- `matlab/lapsim/final_car_comparison.m`: its self-test rebuilds the a6caef60 "old" file by setting back the reconciled positions. The four positions moved here (LV box, front links) were added to that list, so the old car is again 41.84 % / 308.9 mm. The comparison results were not re-run.
+- Self-tests: 30 / 30 (the suite now has 30).
+- `docs/concept.md`: 42.2 % front, CG height 324 / 296 mm.
+- README: the packaging-study section, the clash counts and the two mass/CG lines only.
+
+**Not re-run at the new CG:** the lap sim, the load cases, `final_car_comparison` and the README results (lap times, loads). They were computed at 42.26 % / 319.9 mm.
+
+**Not checked:**
+- the cockpit templates (T4.2) with the new column, wheel and LV box;
+- the FS template's 915 mm pedal distance. With the hip at x 850 the rearmost pedal face would have to be at about x −65; the legs box starts at x 200;
+- HV/LV separation for the LV box next to the motor;
+- the steering geometry through the two U-joints (angles, phasing);
+- damper anchors and motion ratio with the dampers along X.
+
+
+## 2026-11-29, CG re-run session: everything re-run at the packaging-fix CG (detail)
+
+**Brief.** The CAD session's packaging fix moved the CG (894.9 / 319.9 → 895.9 / 323.7 mm, 42.26 → 42.20 % front, mass 302.56 kg). Re-run everything that depends on it with FINAL aero, update every README number, prepare the videos, update the private notes and zips. No commits; cad/* not touched.
+
+**Inputs.**
+- `params/car_params.txt`: x 895.95, z 323.65 mm, 42.197 % front.
+- `media/mass_table.md`: 896 / 324 mm, 42.2 %.
+- Changed positions:
+  - LV box 500 / 450 → 1140 / 170;
+  - front links 0 / 330 → 33 / 298;
+  - cockpit 583 / 327 → 569 / 342;
+  - driver 890 / 389 → 867 / 417.
+
+**`final_car_comparison.m`.**
+- The CAD session's change is correct. `old_params` sets back the 18 reconciled positions and the LV box and front links (which the reconciliation had not moved), so it gives 41.84 % / 308.9 mm.
+- Added a fifth car, CP_1128: `old_params(MID_POS())`, the 8 packaging-fix positions at their 11-28 values, giving 894.9 / 319.9 mm and 42.26 %.
+- New columns `cg_1128` and `cg_1129`; the total still adds up. The self-test checks (5), the 11-28 file.
+- The torsion note is reworded. The CSV gains the columns `CP_1128`, `cg_1128` and `cg_1129`.
+
+**`frame_fe.m` bug.**
+- `mass_budget_items(p)` ignored `p`: `mass_budget` reads the params file itself.
+- Every car in the comparison carried the file's mass positions on the frame, with its own loads. That is unbalanced for the old car, and inertia relief absorbed the imbalance.
+- Fix: after the roll-up, each item's mass and x / z are taken from `p`.
+- Effects:
+  - the default run is unchanged (p is the file);
+  - the old column's FoS moved (bump 2.652 → 2.638, cornering 4.151 → 4.122, braking 4.949 → 4.932, corner+brake 4.274 → 4.106);
+  - torsion now varies by under 0.001 Nm/deg between CGs: old 1476.269659, 11-28 1476.269023 (exactly the committed value), new 1476.269538.
+- The last session's "identical to the last bit" was this bug. The torsion is a self-balanced couple, and the masses enter only through the inertia-relief reference point.
+
+**Re-runs.**
+- `load_cases()`, `frame_fe()` and `final_car_comparison()`;
+- `cornering_balance_study()`, `lap_experiments()` and `support_sensitivity()`;
+- `accel_test('FINAL')` and `run_accel_simulink('FINAL')` (4.3456 s against 4.3456 s);
+- `make_media()` and `make_lap_video()`.
+
+**Results (FINAL, 11-28 CG → new CG; aero effect and band from the comparison):**
+- autocross point-mass 60.754 → 60.749 s (aero −0.282, band 0.132);
+- autocross four-wheel 61.462 → 61.485 s (aero −0.552, band 0.130);
+- fast circuit 83.139 / 83.156 s (unchanged; aero +0.154 / +0.084 against a 0.51 band: not claimed);
+- skidpad four-wheel 4.986 → 4.989 s;
+- 0–100 3.460 → 3.457 s;
+- 45 m 117.4 → 117.5 km/h, balance +0.63 → +0.46 points (aero +6.00, band 1.56), neutral 0.400 → 0.3995, front-limited;
+- 100 m balance +1.26 → +1.16;
+- FoS cornering 3.954 → 3.929, braking 4.560 → 4.568, bump 2.672 → 2.667, corner+brake 4.352 → 4.353;
+- largest wheel loads: cornering 2099 → 2109 N, braking 1797 → 1802 N, bump 2571 → 2573 N;
+- wheel rates 21.36 / 36.87 → 21.32 / 36.92 N/mm; roll split 38.68 → 38.60 %;
+- following +2.141 / +1.149 → +2.140 / +1.148 s.
+
+**CG effect split (CP):**
+- 11-28: autocross +0.037 / +0.047 s, 45 m balance +0.75 points;
+- 11-29: autocross −0.006 / +0.024 s, skidpad four-wheel +0.003 s, 0–100 −0.003 s, 45 m balance −0.16 points, lowest FoS −0.005.
+
+The forward weight share falls slightly and the CG rises 3.7 mm, so the car carries a little more load transfer. No claim changes sign.
+
+**README** (38 lines, listed in `docs/readme_stale_list.md`):
+- numbers in the headline, results table, the "What changed since v1.0.0" table and text, How C was chosen, the frame table and text, the balance limit, the roll split and the lap film caption;
+- the CG effect bullet states the 11-29 step separately;
+- new limits bullet: T4.2 templates, 915 mm pedal distance, HV/LV separation, U-joint angles, damper anchors;
+- packaging section: the chain and diff sprocket, the rack 8.4 mm from a tube;
+- Future work: "12 remaining static clashes" plus the 8 artefacts;
+- three user-attachments links (build-up, the two lap films) replaced by markers.
+
+Marker recount: 4 lines starting `**>>> UPLOAD VIDEO HERE` (340 car_buildup, 361 smoke_FINAL_orbit, 401 lap_autocross, 409 lap_fast_circuit); 0 without the asterisks.
+
+**Other files:**
+- `docs/stress_frame.md`: load and CG sentence, sprung total, case table, source time.
+- `media/cfd/cfd_results.md` and its generator `cfd/postprocess.py`, `cfd/README.md`, the `cfd/visualise.py` docstring: "the CAD has no supports" replaced. `support_charts.py` and `vis_supports.py` still carry it in text baked into existing pictures; not re-rendered.
+- `docs/concept.md`: already correct (CAD session).
+- Private notes:
+  - `video_upload_steps.md`: new top section, 4 videos;
+  - `release_notes_v1.1.0.md`: 20 of 30 clashes with 10 fixed, the new CG and results, the orbit and lap films;
+  - `cv_lines.md` and `linkedin_post.md`: clash wording and dates (the `_v1.0.0` copies untouched);
+  - `release_v1.1.0/..._films_final_car.zip`: rebuilt, stored, with the new lap films and README.txt (61.48 s), 22.6 MB, testzip clean. The backup is in the scratchpad. The other two zips have no lap films and were left alone.
+
+**Checks.**
+- `run_all('test')` 30 / 30; `make_lap_video('selftest')` PASS; Python self-tests 11 / 11.
+- README: every repository path exists (`cad/frame/*.csv` is a glob, 3 files).
+- No .msh, .cas, .h5 or non-airfoil .dat files are tracked; the only untracked file is `media/cfd/vis/FINAL_orbit_still.png`.
+- Lap films: last clock 61.48 / 83.16 s = t_lap; the last autocross frame was looked at.
+
+**Not checked:**
+- the films watched end to end;
+- the README rendered on GitHub;
+- `sim/stress/chassis_statics_report.txt`, written by the CAD session's SolidWorks run (not re-run here);
+- the baked text in the supports pictures;
+- anything needing SolidWorks or Fluent.
+
+**Next step:**
+1. Commit and push.
+2. Upload the 4 films in the github.com editor.
+3. `git pull`.
+
+
+## 2026-11-29, supports wording session: "the CAD has no supports" removed from pictures and films (detail)
+
+**Brief.** The CAD has had the F rear and J front supports since 2026-11-28. Remove the false "the CAD has no supports" / "CFD only" wording for them from every picture and film (it stays for E, G, H, K), re-render from saved data, fix the docs, replace the uploaded links of re-rendered films with markers, update the upload notes and zips. No commits; cad/* not touched.
+
+**Finding the text.**
+- Grepped the scripts.
+- Looked at the bottom strip of every picture in `media/cfd/supports/` and `media/cfd/vis/`, and at a frame of each film.
+- Text baked in:
+  - `cfd/support_charts.py` → `chart_lap_balance.png` (120,127 B);
+  - `cfd/vis_supports.py`, support films → `supports_rear.mp4` (3,398,911 B), `supports_front.mp4` (1,704,067 B), `supports_front.gif` (3,895,857 B), `supports_compare.gif` (8,993,363 B, LFS, README);
+  - `cfd/vis_supports.py`, wake → `wake_CP_bl1_CPFF.mp4` (306,219 B), `.gif` (7,776,488 B);
+  - `cfd/visualise.py` BODY_NOTE, used by CAPTION and SMOKE_CAPTION:
+    - `FINAL_streamlines.png` (1,359,725 B), `FINAL_surface_cp.png` (724,115 B), `FINAL_symmetry.png` (722,074 B), `FINAL_vortices.png` (436,111 B), `FINAL_wake_slices.png` (446,458 B);
+    - `smoke_FINAL.mp4` (6,220,041 B) and `.gif` (3,744,695 B);
+    - `smoke_C_FINAL.mp4` (6,453,849 B) and `.gif` (3,659,218 B, LFS, README).
+- The support stills are the panel without the footer (no text). `supports_summary.png` already said "The CAD has F and J since 2026-11-28". The A-D pictures in `old_models/` predate FINAL in BODY_NOTE. The orbit film has its own caption.
+
+**Source changes:**
+- `support_charts.py`: footer on two lines: "CPFF's J and F supports are in the CAD since 2026-11-28 (the final car); CPF (F alone) and CPG (G) are CFD only". The first render ran off the right edge, so the footer was wrapped.
+- `vis_supports.py`:
+  - `CAD_NOTE` per film: rear "F is in the CAD since 2026-11-28 (the final car's rear support); E and H are CFD only", front "J is in the CAD since 2026-11-28 (the final car's front support)";
+  - wake caption: "CPFF is the final car's geometry: the CAD has the same J and F supports since 2026-11-28".
+- `visualise.py` BODY_NOTE: "FINAL is C with the F rear and J front wing supports, in the CAD too since 2026-11-28, 1 prism layer".
+
+**Re-rendered** (cached VTK, `visualise.py stills FINAL`, `visualise.py smoke FINAL C_FINAL`, `vis_supports.py films`, `vis_supports.py wake`; chart via `support_charts.chart_lap_balance`):
+
+| File | Bytes |
+|---|---|
+| chart_lap_balance.png | 129 k (numbers now at the 11-29 CG, from the re-run `support_sensitivity`) |
+| FINAL_streamlines / surface_cp / symmetry / vortices / wake_slices.png | 1,360,722 / 725,296 / 723,444 / 437,798 / 447,267 |
+| smoke_FINAL.mp4 / .gif | 6,220,718 / 3,746,243 |
+| smoke_C_FINAL.mp4 / .gif (LFS) | 6,454,162 / 3,672,168 |
+| supports_rear.mp4 / supports_compare.gif (LFS) | 3,402,723 / 9,027,996 |
+| supports_front.mp4 / .gif | 1,705,836 / 3,954,763 |
+| wake_CP_bl1_CPFF.mp4 / .gif | 308,237 / 7,911,965 |
+
+The new footers were checked on one frame of each film and GIF and on `FINAL_surface_cp.png`. The originals of the films and GIFs are backed up in the scratchpad (`prev_media/`).
+
+**Docs.**
+- `README.md`: no prose carried the statement.
+- `media/cfd/supports/wing_supports_results.md`, three places: "v1.0.0 has no supports; since 2026-11-28 the SOLIDWORKS model has F and J; E, G, H and K were never in the CAD".
+- `docs/wing_supports_plan.md`, two places: CPFF "CFD only at the time".
+- `params/aero_variants.csv` notes:
+  - CPF and CPG: "the CAD has the F and J supports since 2026-11-28 ..., not this set";
+  - CPFF: "CFD row of the final car's geometry ... the CAD has the same";
+  - FINAL: "the lap-sim default since 2026-11-28, with the same F and J supports in the CAD".
+- `matlab/common/read_aero_variants.m` comments.
+- `matlab/lapsim/support_sensitivity.m` header (re-run: `media/support_sensitivity.md` and CSVs, the same numbers as the CG re-run).
+- `cfd/README.md`: the stale "CP stays the default" line.
+
+**README markers.** The five already-uploaded films that were re-rendered had their links replaced by markers under their captions:
+- smoke_FINAL (`dcbb599d`), 354;
+- smoke_C_FINAL (`9b10d0ed`), 369;
+- supports_rear (`c5b9cab8`), 377;
+- supports_front (`0fd92e84`), 385;
+- wake (`f51b1433`), 393.
+
+Recount: 9 lines start with `**>>> UPLOAD VIDEO HERE`, none without the asterisks, and no user-attachments link is left. Listed in `docs/readme_stale_list.md`.
+
+**Private notes.**
+- `video_upload_steps.md`: new top section with the 9 videos (path, size, line, caption).
+- Zips rebuilt (stored, testzip clean, README.txt notes the re-render; backups in the scratchpad):
+  - `..._films_final_car.zip` (22.6 MB);
+  - `..._films_wing_supports.zip` (5.2 MB).
+- The old-models zip was not affected.
+
+**LFS.** Two new objects:
+- `supports_compare.gif` oid 5a8a46d5..., 9,027,996 B;
+- `smoke_C_FINAL.gif` oid a03ebead..., 3,672,168 B.
+
+**Checks.** `support_charts`, `vis_supports` and `visualise` `--selftest` PASS; MATLAB `run_all('test')` 30 / 30 (after the CSV note edits); `support_sensitivity`, `read_aero_variants` and `car_from_params` self-tests PASS.
+
+**Not checked:**
+- every frame of the films;
+- the GIFs' frame timing against the old ones;
+- the README rendered on GitHub.
+- `docs/log.md`'s older entries still quote the old wording as history (left as is).
+
+**Next step.**
+1. Commit and push.
+2. Upload the 9 films in the github.com editor.
+3. `git pull`.

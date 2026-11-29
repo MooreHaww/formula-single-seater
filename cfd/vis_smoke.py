@@ -25,6 +25,7 @@ RELEASE_DT = 0.020        # s between particles from one seed (40 cm apart at 20
 TAIL = 0.009              # s of path drawn behind each particle (an 18 cm dash at 20 m/s)
 T_FILM = 1.6              # s of flow time shown
 FRAMES = 432              # 18 s at 24 fps, so the flow is slowed about 11 times
+ORBIT_CRF = 30            # orbit film: H.264 quality (higher = smaller); kept under 10 MB
 
 
 # ---------------------------------------------------------------------------- seeds
@@ -203,3 +204,67 @@ def smoke_side_by_side(datas, frames=FRAMES):
         p.close()
     for f in mv.write():
         log("   wrote", f.relative_to(ROOT))
+
+
+# ---------------------------------------------------------------------------- orbit film (2026-11-29)
+ORBIT_SECONDS = 20.0      # film length at 24 fps
+ORBIT_START = -140.0      # deg: camera azimuth at the start, front-left three-quarter view (X forward = -)
+ORBIT_TURN = 360.0        # deg: one full turn
+ORBIT_FOCUS = (0.85, 0.0, 0.45)   # m: middle of the car (front wing tip -0.95 to rear wing 2.2)
+ORBIT_R, ORBIT_H = 6.6, 1.35      # m: camera distance (horizontal) and height above the focus (about 12 deg)
+ORBIT_VIEW = 32.0         # deg: camera view angle
+ORBIT_T0 = 0.70           # s of flow before the first frame, so the smoke already reaches past the car
+
+
+def orbit_camera(k, frames, start=ORBIT_START, turn=ORBIT_TURN, focus=ORBIT_FOCUS, r=ORBIT_R, h=ORBIT_H):
+    """Camera position, focal point and azimuth (deg) of frame k: constant angular speed,
+    level orbit about the focus, so the car stays centred."""
+    az = start + turn * k / frames
+    a = np.deg2rad(az)
+    f = np.asarray(focus, dtype=float)
+    return f + np.array([r * np.cos(a), r * np.sin(a), h]), f, az
+
+
+def smoke_orbit(data, seconds=ORBIT_SECONDS, fps=24, still_az=None, preview=None, preview_dir=None):
+    """The camera goes once round the whole (mirrored) car at a low elevation while the
+    smoke flows, same seeds, release rate and speed scale as smoke_<V>.mp4, same flow
+    slow-down. MP4 only (no GIF). still_az: also save the frame nearest this azimuth as
+    <V>_orbit_still.png. preview: a list of frame numbers to save as PNGs in preview_dir
+    and stop (no film)."""
+    from pathlib import Path
+    log(f"smoke orbit {data['label']} (run {data['run']})")
+    lines = smoke_lines(data)
+    frames = int(round(seconds * fps))
+    slow = (FRAMES / 24.0) / T_FILM                       # as smoke_<V>.mp4 (about 11 times slower)
+    ts = ORBIT_T0 + np.arange(frames) / fps / slow
+    bar = colorbar_strip("speed", "speed / free stream (20 m/s)", 1280, dark=True, fs=26)
+    sizes = (36, 26)
+    title = "Final car: smoke around the car (half-car CFD, mirrored)"
+    caption = "Steady RANS: time-averaged streamlines, not real turbulence."
+    import pyvista as pv
+    from vis_render import plotter
+    p = plotter((1280, 640), bg=BG)
+    p.add_mesh(pv.Plane(center=(3.0, 0, -0.002), direction=(0, 0, 1), i_size=80.0, j_size=80.0), color=GROUND,
+               lighting=False)
+    p.add_mesh(mirrored(data["car"]), color=CAR, smooth_shading=False, specular=0.35, ambient=0.3, diffuse=0.8)
+    mv = None if preview else Movie(out_path(f"smoke_{data['label']}_orbit"), fps=fps, crf=ORBIT_CRF, gif=False)
+    still_k = None if still_az is None else int(round((still_az - ORBIT_START) / ORBIT_TURN * frames)) % frames
+    actor = None
+    for k in (preview or range(frames)):
+        pos, foc, az = orbit_camera(k, frames)
+        p.camera.position, p.camera.focal_point, p.camera.up = pos, foc, (0, 0, 1)
+        p.camera.view_angle = ORBIT_VIEW
+        actor = draw(p, particles(lines, ts[k]), actor, width=2.4)
+        p.render()
+        img = frame_with_text(p.screenshot(return_img=True), title, caption, bar, dark=True, sizes=sizes)
+        if preview:
+            img.save(Path(preview_dir) / f"orbit_preview_{k:04d}.png")
+            continue
+        if k == still_k:
+            img.save(out_path(f"{data['label']}_orbit_still.png"))
+            log(f"   still: frame {k}, azimuth {az:.0f} deg")
+        mv.add(img)
+    p.close()
+    if mv:
+        for f in mv.write():
+            log("   wrote", f.relative_to(ROOT), f"{f.stat().st_size / 2**20:.2f} MB")

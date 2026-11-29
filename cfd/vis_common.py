@@ -173,13 +173,14 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
-def colorbar_strip(key, label, width, height=None, dark=False):
+def colorbar_strip(key, label, width, height=None, dark=False, fs=None):
     """Horizontal colour bar for one of the common scales, as a PIL image; text grows
-    with the width so it stays readable on the wide comparison picture."""
+    with the width so it stays readable on the wide comparison picture; fs forces the
+    text size (px)."""
     from PIL import Image, ImageDraw
     cm = cmap(key)
     lo, hi = CLIM[key]
-    fs = max(15, width // 110)
+    fs = fs or max(15, width // 110)
     height = height or int(5.5 * fs)
     fg = (225, 225, 225) if dark else "black"
     img = Image.new("RGB", (width, height), (20, 20, 24) if dark else "white")
@@ -198,14 +199,16 @@ def colorbar_strip(key, label, width, height=None, dark=False):
     return img
 
 
-def frame_with_text(img, title, caption=CAPTION, bar=None, dark=False):
-    """Add a title bar above and a caption (and optional colour bar image) below."""
+def frame_with_text(img, title, caption=CAPTION, bar=None, dark=False, sizes=None):
+    """Add a title bar above and a caption (and optional colour bar image) below.
+    sizes = (title px, caption px) forces the text sizes (default: from the width)."""
     from PIL import Image, ImageDraw
     if isinstance(img, np.ndarray):
         img = Image.fromarray(img)
     w = img.width
     fg, bg = ("white", (20, 20, 24)) if dark else ("black", "white")
-    ft, fc = font(max(18, w // 60), bold=True), font(max(13, w // 100))
+    st, sc = sizes or (max(18, w // 60), max(13, w // 100))
+    ft, fc = font(st, bold=True), font(sc)
     # wrap the caption to the width
     words, lines, cur = caption.split(), [], ""
     tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
@@ -247,8 +250,8 @@ class Movie:
     """Stream frames into an MP4 (H.264, full size) and keep every `gif_every`-th frame,
     shrunk to `gif_width`, for a GIF (128 colours). Frames never pile up in memory."""
 
-    def __init__(self, stem, fps=24, gif_width=640, gif_every=2, crf=26):
-        self.stem, self.fps, self.gw, self.ge, self.crf = stem, fps, gif_width, gif_every, crf
+    def __init__(self, stem, fps=24, gif_width=640, gif_every=2, crf=26, gif=True):
+        self.stem, self.fps, self.gw, self.ge, self.crf, self.gif = stem, fps, gif_width, gif_every, crf, gif
         self.small, self.n, self.size, self.w = [], 0, None, None
 
     def add(self, img):
@@ -265,7 +268,7 @@ class Movie:
         elif img.size != self.size:
             img = img.resize(self.size, Image.LANCZOS)
         self.w.append_data(np.asarray(img))
-        if self.n % self.ge == 0:
+        if self.gif and self.n % self.ge == 0:
             h = int(round(img.height * self.gw / img.width))
             self.small.append(img.resize((self.gw, h), Image.LANCZOS))
         self.n += 1
@@ -273,6 +276,8 @@ class Movie:
     def write(self):
         from PIL import Image
         self.w.close()
+        if not self.gif:
+            return (self.stem.with_suffix(".mp4"),)
         gif = self.stem.with_suffix(".gif")
         pal = [f.convert("P", palette=Image.ADAPTIVE, colors=128) for f in self.small]
         pal[0].save(gif, save_all=True, append_images=pal[1:], duration=int(1000 * self.ge / self.fps), loop=0,

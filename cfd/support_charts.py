@@ -203,9 +203,11 @@ def chart_lap_balance(plt):
                  x=0.01, ha="left", fontsize=12, color=INK)
     fig.text(0.01, 0.005, "Grey band: the largest change in that result when CP_bl1's ClA or CdA is raised, or its front share "
              "lowered, by 2.2 % (matlab/lapsim/support_sensitivity.m). Same car, tyres and lap-sim settings; only ClA, CdA and "
-             "front share differ. CFD only: the CAD has no supports.", fontsize=8, color=INK2)
+             "front share differ.\n"
+             "CPFF's J and F supports are in the CAD since 2026-11-28 (the final car); CPF (F alone) and CPG (G) are CFD only.",
+             fontsize=8, color=INK2)
     fig.patch.set_facecolor(SURF)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.9))
+    fig.tight_layout(rect=(0, 0.06, 1, 0.9))
     return save(fig, "chart_lap_balance.png", plt)
 
 

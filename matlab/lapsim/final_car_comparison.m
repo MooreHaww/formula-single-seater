@@ -6,19 +6,24 @@ function out = final_car_comparison(opts)
 %   out = final_car_comparison(opts)    opts.write (true)
 %   final_car_comparison('--selftest')
 %
-%   Four cars, all 302.56 kg (the mass did not change: the four wing supports,
+%   Five cars, all 302.56 kg (the mass did not change: the four wing supports,
 %   1.73 kg, were taken off the wing lines, so their mass effect is zero by
 %   construction):
 %     old     CP's aero row (2 prism layers) at the OLD CG: the parameter file
-%             with the 18 mass positions of the 2026-11-28 reconciliation set
-%             back to their earlier values (OLD_POS below; commit a6caef60,
+%             with the 18 mass positions of the 2026-11-28 reconciliation and
+%             the 4 of the 2026-11-29 packaging fix set back to their values
+%             before the reconciliation (OLD_POS below; commit a6caef60,
 %             41.84 % front, CG 308.9 mm high). The previous default car.
-%     CP      CP's row at the NEW CG (the current file: 42.26 %, 319.9 mm)
+%     CP_1128 CP's row at the 2026-11-28 CG (the file before the packaging fix:
+%             MID_POS below, 42.26 %, 319.9 mm), the CG of the v1.1.0 results
+%     CP      CP's row at the NEW CG (the current file: 42.20 %, 323.7 mm)
 %     CP_bl1  CP meshed with 1 prism layer (ClA 3.977, CdA 1.667, front 0.431,
 %             default_car's reference table) at the new CG
 %     FINAL   row FINAL (run FINAL_bl1, 1 prism layer) at the new CG: the car
 %   Effects, each a difference of two neighbours, so they add up to the total:
-%     CG effect     CP - old             (same aero, CG moved)
+%     CG effect     CP - old             (same aero, CG moved), split into
+%       CG 11-28    CP_1128 - old        (the 2026-11-28 reconciliation)
+%       CG 11-29    CP - CP_1128         (the 2026-11-29 packaging fix)
 %     layer term    CP_bl1 - CP          (CP's 1-layer against its 2-layer run;
 %                                         also CP's own 2.2 % spread)
 %     aero effect   FINAL - CP_bl1       (the supports, like for like at 1 layer)
@@ -38,7 +43,8 @@ function out = final_car_comparison(opts)
 %   (spring rates for the 3.2 / 3.5 Hz targets, the frequencies the old springs
 %   would give, roll stiffness split), the following-car penalty with each
 %   car's own wake (q-ratio at 1 car length) and frame torsional stiffness
-%   (checked to be independent of the mass positions).
+%   (checked: it moves by under 0.001 Nm/deg with the mass positions, the
+%   inertia-relief reference point only).
 
 if nargin >= 1 && ischar(opts) && strcmp(opts, '--selftest')
     out = selftest();
@@ -48,9 +54,11 @@ if nargin < 1, opts = struct(); end
 if ~isfield(opts, 'write'), opts.write = true; end
 pNew = read_car_params();
 pOld = old_params();
+pMid = old_params(MID_POS());
 [refVar, refWake, ref] = default_car();
 cars = {   % name, variant, params, aero source, wake run
     'old',    'CP',   pOld, 'table',   "CP"
+    'CP_1128', 'CP',  pMid, 'table',   "CP"
     'CP',     'CP',   pNew, 'table',   "CP"
     'CP_bl1', 'CP',   pNew, ref.table, "CP_bl1"
     refVar,   refVar, pNew, 'table',   string(refWake)};
@@ -76,12 +84,14 @@ for s = 1:2
             case 3, Vp.aero_front(i) = Vp.aero_front(i) * (1 - spreads(s));
         end
         Rp = evaluate('CP', pNew, Vp, qb, rc, pOld);
-        band(:, s) = max(band(:, s), abs(Rp.value - R{3}.value));
+        band(:, s) = max(band(:, s), abs(Rp.value - R{4}.value));
     end
 end
 T = R{1}.meta;
-T.old = R{1}.value; T.CP_new = R{2}.value; T.CP_bl1_new = R{3}.value; T.FINAL = R{4}.value;
+T.old = R{1}.value; T.CP_1128 = R{2}.value; T.CP_new = R{3}.value; T.CP_bl1_new = R{4}.value; T.FINAL = R{5}.value;
 T.cg_effect = T.CP_new - T.old;
+T.cg_1128 = T.CP_1128 - T.old;
+T.cg_1129 = T.CP_new - T.CP_1128;
 T.layer_term = T.CP_bl1_new - T.CP_new;
 T.aero_effect = T.FINAL - T.CP_bl1_new;
 T.total = T.FINAL - T.old;
@@ -100,8 +110,8 @@ T.wake_row = startsWith(T.result, "own-wake") | startsWith(T.result, "following 
 T.aero_beyond_2p2(T.wake_row) = abs(out.dq) > 2 * out.q_noise;
 T.aero_beyond_0p9(T.wake_row) = T.aero_beyond_2p2(T.wake_row);
 out.T = T; out.cars = cars(:, 1).'; out.text = cellfun(@(r) r.text, R, 'UniformOutput', false);
-out.pOld = pOld; out.pNew = pNew;
-disp(T(:, {'result', 'old', 'CP_new', 'CP_bl1_new', 'FINAL', 'cg_effect', 'aero_effect', 'total', 'band_2p2'}));
+out.pOld = pOld; out.pMid = pMid; out.pNew = pNew;
+disp(T(:, {'result', 'old', 'CP_1128', 'CP_new', 'CP_bl1_new', 'FINAL', 'cg_1128', 'cg_1129', 'aero_effect', 'total', 'band_2p2'}));
 if opts.write, write_md(out, ref); end
 end
 
@@ -177,14 +187,27 @@ r.value = val; r.text = txt;
 end
 
 % =============================================================================
-function p = old_params()
+function P = MID_POS()
+% The 8 positions the 2026-11-29 packaging fix moved, at their 2026-11-28 values
+% (after the reconciliation): the CG of the v1.1.0 results, 42.26 %, 319.9 mm.
+P = {'x_lv_electronics', 500; 'z_lv_electronics', 450; 'x_susp_links_front', 0; 'z_susp_links_front', 330;
+    'x_cockpit', 583; 'z_cockpit', 327; 'x_driver', 890; 'z_driver', 389};
+end
+
+function p = old_params(OLD_POS)
 % The current parameter file with the 18 mass positions of the 2026-11-28
 % reconciliation set back to their values before it (commit a6caef60): the
-% CG of the previous default car (41.84 % front, 308.9 mm high).
+% CG of the previous default car (41.84 % front, 308.9 mm high). The four
+% positions moved by the 2026-11-29 packaging fix (LV electronics, front
+% suspension links) are set back too; driver and cockpit are already here.
+% With a list, those positions are set instead (MID_POS: the 2026-11-28 CG).
+if nargin < 1
 OLD_POS = {'x_chain_drive', 1620; 'z_chain_drive', 240; 'x_corners_front', 0; 'z_corners_front', 240;
     'x_corners_rear', 1550; 'z_corners_rear', 240; 'x_front_wing', -300; 'z_front_wing', 150;
     'x_rear_wing', 1850; 'z_rear_wing', 1250; 'x_floor_diffuser', 1200; 'z_floor_diffuser', 60;
-    'x_bodywork', 700; 'z_bodywork', 350; 'x_cockpit', 650; 'z_cockpit', 300; 'x_driver', 840; 'z_driver', 330};
+    'x_bodywork', 700; 'z_bodywork', 350; 'x_cockpit', 650; 'z_cockpit', 300; 'x_driver', 840; 'z_driver', 330;
+    'x_lv_electronics', 500; 'z_lv_electronics', 450; 'x_susp_links_front', 0; 'z_susp_links_front', 330};
+end
 src = fullfile(repo_root(), 'params', 'car_params.txt');
 L = splitlines(string(fileread(src)));
 for k = 1:size(OLD_POS, 1)
@@ -212,33 +235,35 @@ po = out.pOld; pn = out.pNew;
 fprintf(fid, '| car | aero row | mass with driver | front weight | CG x / z (mm, with driver) |\n|---|---|---|---|---|\n');
 fprintf(fid, '| old (the previous default) | CP (2 prism layers): ClA %.3f, CdA %.3f, front %.3f | %.2f kg | %.2f %% | %.1f / %.1f |\n', ...
     T.old(T.result == "ClA"), T.old(T.result == "CdA"), T.old(T.result == "front aero share"), po.mass_car + po.mass_driver, 100 * po.weight_dist_front, po.cg_x_from_front_axle, po.cg_height);
-fprintf(fid, '| CP at the new CG | CP (2 layers) | %.2f kg | %.2f %% | %.1f / %.1f |\n', pn.mass_car + pn.mass_driver, 100 * pn.weight_dist_front, pn.cg_x_from_front_axle, pn.cg_height);
+pm = out.pMid;
+fprintf(fid, '| CP at the 2026-11-28 CG (v1.1.0) | CP (2 layers) | %.2f kg | %.2f %% | %.1f / %.1f |\n', pm.mass_car + pm.mass_driver, 100 * pm.weight_dist_front, pm.cg_x_from_front_axle, pm.cg_height);
+fprintf(fid, '| CP at the new CG (2026-11-29) | CP (2 layers) | %.2f kg | %.2f %% | %.1f / %.1f |\n', pn.mass_car + pn.mass_driver, 100 * pn.weight_dist_front, pn.cg_x_from_front_axle, pn.cg_height);
 fprintf(fid, '| CP_bl1 at the new CG | CP_bl1 (1 layer, in memory): ClA %.3f, CdA %.3f, front %.3f | same | same | same |\n', ref.ClA, ref.CdA, ref.aero_front);
 fprintf(fid, '| **FINAL** (the car) | FINAL (1 layer, run FINAL_bl1): ClA %.3f, CdA %.3f, front %.3f | same | same | same |\n\n', ...
     T.FINAL(T.result == "ClA"), T.FINAL(T.result == "CdA"), T.FINAL(T.result == "front aero share"));
-fprintf(fid, '**How the change splits.** CG effect = CP at the new CG minus old (the 2026-11-28 mass-budget reconciliation moved the CG; the mass is unchanged). ');
+fprintf(fid, '**How the change splits.** CG effect = CP at the new CG minus old (the mass is unchanged), in two steps: CG 11-28 = CP at the 2026-11-28 CG minus old (the mass-budget reconciliation); CG 11-29 = CP at the new CG minus CP at the 2026-11-28 CG (the packaging fix: driver, cockpit, LV box and front links moved). ');
 fprintf(fid, 'Supports'' mass effect = 0: the four supports (1.73 kg) were taken off the wing lines, so the total is the same 302.56 kg, and their position is already in the old CG (308.9 mm; 311.3 mm before the supports had lines). ');
 fprintf(fid, 'Layer term = CP_bl1 minus CP (CP''s 1-layer run against its 2-layer run; it is also CP''s own 2.2 %% spread). ');
 fprintf(fid, '**Aero effect = FINAL minus CP_bl1**: FINAL is a 1-layer run, so CP_bl1, not the 2-layer CP row, is its fair aero reference. Total = FINAL minus old = CG + layer + aero.\n\n');
 fprintf(fid, '**Noise.** Band = the largest change of that result when CP_bl1''s ClA or CdA is raised, or its front share lowered, by 2.2 %% (CP vs CP_bl1) or 0.9 %% (CP_bl1 vs its repeat), one at a time. An aero effect inside the 2.2 %% band is not claimed; "0.9" marks one that is beyond the repeat noise only. The CG effect is not aero noise, but it rests on the CG estimate (24 %% of the mass is a GUESS).\n\n');
-fprintf(fid, '| result | unit | old (CP, old CG) | CP, new CG | CP_bl1, new CG | **FINAL** | CG effect | layer term | **aero effect** | total | band 2.2 %% / 0.9 %% | aero beyond |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n');
+fprintf(fid, '| result | unit | old (CP, old CG) | CP, 11-28 CG | CP, new CG | CP_bl1, new CG | **FINAL** | CG 11-28 | CG 11-29 | layer term | **aero effect** | total | band 2.2 %% / 0.9 %% | aero beyond |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n');
 for i = 1:height(T)
     d = T.decimals(i); fm = sprintf('%%.%df', d); fs = sprintf('%%+.%df', d);
     if T.aero_beyond_2p2(i), b = '**2.2**'; elseif T.aero_beyond_0p9(i), b = '0.9 only'; else, b = 'no'; end
     if T.band_2p2(i) == 0 && T.aero_effect(i) == 0, b = '-'; end
     if T.wake_row(i), if T.aero_beyond_2p2(i), b = '**wake**'; else, b = 'no (wake noise)'; end, end
-    fprintf(fid, ['| %s | %s | ' fm ' | ' fm ' | ' fm ' | **' fm '** | ' fs ' | ' fs ' | **' fs '** | ' fs ' | ' fm ' / ' fm ' | %s |\n'], ...
-        T.result(i), T.unit(i), T.old(i), T.CP_new(i), T.CP_bl1_new(i), T.FINAL(i), T.cg_effect(i), T.layer_term(i), T.aero_effect(i), T.total(i), T.band_2p2(i), T.band_0p9(i), b);
+    fprintf(fid, ['| %s | %s | ' fm ' | ' fm ' | ' fm ' | ' fm ' | **' fm '** | ' fs ' | ' fs ' | ' fs ' | **' fs '** | ' fs ' | ' fm ' / ' fm ' | %s |\n'], ...
+        T.result(i), T.unit(i), T.old(i), T.CP_1128(i), T.CP_new(i), T.CP_bl1_new(i), T.FINAL(i), T.cg_1128(i), T.cg_1129(i), T.layer_term(i), T.aero_effect(i), T.total(i), T.band_2p2(i), T.band_0p9(i), b);
 end
 names = out.cars;
 fprintf(fid, '\nLimiting axle at 45 / 100 m: %s.\n', strjoin(cellfun(@(n, t) sprintf('%s %s / %s', n, t.limit_45, t.limit_100), names, out.text.', 'UniformOutput', false), '; '));
 fprintf(fid, 'Lowest factor of safety in the case: %s.\n\n', strjoin(cellfun(@(n, t) sprintf('%s %s', n, t.fos_case), names, out.text.', 'UniformOutput', false), '; '));
 fprintf(fid, 'Notes. The point-mass lap sim has no load transfer: it sees the CG only through the static rear weight share in its traction limit (`long_forces`), so its CG effect is small. The four-wheel model, the 0-100 / 75 m traction limit (with load transfer), the balance, the loads and the stress see the CG height as well. ');
 fprintf(fid, 'Ride: the model sizes the springs for the target frequencies (3.2 / 3.5 Hz) at the current sprung masses, so the frequencies stay at target and the spring rates and roll split move; "with the old springs" is what the springs sized for the old CG would give. ');
-fprintf(fid, 'Frame torsional stiffness is a property of the tubes: the torsion case is a self-balanced couple, so the lumped masses do not enter it (the CG effect on it is checked to be zero). ');
+fprintf(fid, 'Frame torsional stiffness is a property of the tubes: the torsion case is a self-balanced couple, so the lumped masses enter it only through the inertia-relief reference point: it moves by under 0.001 Nm/deg between the cars (numerical; it shows as 1476.3 in all). Since 2026-11-29 each car''s frame carries its own mass positions (`frame_fe` used the file''s before). ');
 fprintf(fid, 'Grip speed = the speed at which the tyres saturate on that radius, ignoring power; at 100 m it is above the car''s top speed (downforce grows with speed as fast as the grip needed), so the 100 m corner is power-capped and "corner speed (power cap)" is the one that counts. ');
 fprintf(fid, 'Roll centres: the balance rows use the kinematic static values from `suspension_geometry` (as `cornering_balance_study`); the four-wheel lap times use the lap sim''s defaults (as `lap_experiments`). ');
-fprintf(fid, 'Following penalty: the same car one length behind, its downforce times the q-ratio of its own CFD wake at 1 car length (old and CP: run CP; CP_bl1: run CP_bl1; FINAL: run FINAL_bl1).\n\n');
+fprintf(fid, 'Following penalty: the same car one length behind, its downforce times the q-ratio of its own CFD wake at 1 car length (old and both CP: run CP; CP_bl1: run CP_bl1; FINAL: run FINAL_bl1).\n\n');
 fprintf(fid, ['**Wake rows** (own-wake q-ratio and the two following penalties) are not judged by the aero band, which does not move the wake (their band is 0). ' ...
     'They are judged against the wake noise. The only estimates are one sample each: |q(CP) - q(CP_bl1)| = %.4f at 1 L (the layer change) and the repeat CP_bl1r; the larger is %.4f. ' ...
     'FINAL''s q-ratio at 1 L differs from CP_bl1''s by %+.4f, about the same as the layer change, so FINAL''s wake is unchanged within the noise and no wake row is claimed (a wake change would count above twice the noise, %.4f).\n'], ...
@@ -248,15 +273,17 @@ end
 % =============================================================================
 function ok = selftest()
 % Hand checks:
-%  (1) the CG shift equals sum(m_i * dx_i) / M over the 18 moved positions;
+%  (1) the CG shift equals sum(m_i * dx_i) / M over the 22 moved positions;
 %  (2) the old file gives the a6caef60 state, 41.84 % front and 308.9 mm;
 %  (3) the cars built from the two files carry each file's front share and CG height, same mass;
-%  (4) the effects add up to the total.
+%  (4) the effects add up to the total (with the CG effect in two steps);
+%  (5) the 2026-11-28 file (MID_POS) gives 894.9 / 319.9 mm, 42.26 % front.
 pn = read_car_params(); po = old_params();
 M = pn.mass_car + pn.mass_driver;
 items = {'chain_drive', 'm_chain_drive'; 'corners_front', 'm_corners_front'; 'corners_rear', 'm_corners_rear'; ...
     'front_wing', 'm_front_wing'; 'rear_wing', 'm_rear_wing'; 'floor_diffuser', 'm_floor_diffuser'; ...
-    'bodywork', 'm_bodywork'; 'cockpit', 'm_cockpit'; 'driver', 'mass_driver'};
+    'bodywork', 'm_bodywork'; 'cockpit', 'm_cockpit'; 'driver', 'mass_driver'; ...
+    'lv_electronics', 'm_lv_electronics'; 'susp_links_front', 'm_susp_links_front'};
 dx = 0; dz = 0;
 for k = 1:size(items, 1)
     m = pn.(items{k, 2});
@@ -266,15 +293,17 @@ end
 okx = abs((pn.cg_x_from_front_axle - po.cg_x_from_front_axle) - dx / M) < 1e-9;
 okz = abs((pn.cg_height - po.cg_height) - dz / M) < 1e-9;
 ok2 = abs(100 * po.weight_dist_front - 41.84) < 0.005 && abs(po.cg_height - 308.9) < 0.05 && pn.mass_car == po.mass_car;
+pm = old_params(MID_POS());   % (5) the 2026-11-28 file: 894.9 / 319.9 mm, 42.26 % front
+ok5 = abs(pm.cg_x_from_front_axle - 894.9) < 0.05 && abs(pm.cg_height - 319.9) < 0.05 && abs(100 * pm.weight_dist_front - 42.26) < 0.005;
 c0 = car_from_params('CP', po); c1 = car_from_params('CP', pn);
 ok3 = c0.wd_front == po.weight_dist_front && c1.wd_front == pn.weight_dist_front && ...
     abs(c0.h_cg - po.cg_height / 1000) < 1e-12 && abs(c1.h_cg - pn.cg_height / 1000) < 1e-12 && c0.m == c1.m;
-T = table([1; 2], [2; 5], [3; 4], [7; 1], 'VariableNames', {'old', 'CP_new', 'CP_bl1_new', 'FINAL'});
-ok4 = all(((T.CP_new - T.old) + (T.CP_bl1_new - T.CP_new) + (T.FINAL - T.CP_bl1_new)) == (T.FINAL - T.old));
-ok = okx && okz && ok2 && ok3 && ok4;
+T = table([1; 2], [4; 0], [2; 5], [3; 4], [7; 1], 'VariableNames', {'old', 'CP_1128', 'CP_new', 'CP_bl1_new', 'FINAL'});
+ok4 = all(((T.CP_1128 - T.old) + (T.CP_new - T.CP_1128) + (T.CP_bl1_new - T.CP_new) + (T.FINAL - T.CP_bl1_new)) == (T.FINAL - T.old));
+ok = okx && okz && ok2 && ok3 && ok4 && ok5;
 fprintf(['final_car_comparison self-test: %s (CG shift x %+.2f mm = sum m dx / M %+.2f, z %+.2f = %+.2f; old file %.2f %% front, %.1f mm; ' ...
-    'cars carry the file''s CG: old %.4f / %.4f m, new %.4f / %.4f m, same mass %.2f kg; effects add up %s)\n'], tern(ok), pn.cg_x_from_front_axle - po.cg_x_from_front_axle, dx / M, ...
-    pn.cg_height - po.cg_height, dz / M, 100 * po.weight_dist_front, po.cg_height, c0.wd_front, c0.h_cg, c1.wd_front, c1.h_cg, c1.m, tern(ok4));
+    'cars carry the file''s CG: old %.4f / %.4f m, new %.4f / %.4f m, same mass %.2f kg; effects add up %s; 11-28 file %.1f / %.1f mm, %.2f %% %s)\n'], tern(ok), pn.cg_x_from_front_axle - po.cg_x_from_front_axle, dx / M, ...
+    pn.cg_height - po.cg_height, dz / M, 100 * po.weight_dist_front, po.cg_height, c0.wd_front, c0.h_cg, c1.wd_front, c1.h_cg, c1.m, tern(ok4), pm.cg_x_from_front_axle, pm.cg_height, 100 * pm.weight_dist_front, tern(ok5));
 if ~ok, error('final_car_comparison self-test: FAIL'); end
 end
 
